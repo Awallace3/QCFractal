@@ -2,11 +2,13 @@ import time
 
 import jwt
 import pytest
+import requests
 
 from qcarchivetesting import test_users
 from qcarchivetesting.testing_classes import (
     QCATestingSnowflake,
 )
+from qcportal import PortalRequestError
 from qcportal.exceptions import AuthenticationFailure
 
 
@@ -76,3 +78,31 @@ def test_jwt_refresh_user_deleted(postgres_server, pytestconfig):
 
         with pytest.raises(AuthenticationFailure, match="User account no longer exists"):
             client.list_datasets()
+
+
+def test_jwt_login_server_error(secure_snowflake):
+    # A login that fails because the server (or a proxy in front of it) is having problems
+    # is not an authentication failure - the credentials may be fine
+    client = secure_snowflake.client("submit_user", password=test_users["submit_user"]["pw"])
+
+    # Force a fresh login on the next request
+    client._jwt_refresh_exp = 1
+
+    def _send(*args, **kwargs):
+        r = requests.Response()
+        r.status_code = 502
+        r.reason = "Bad Gateway"
+        r.headers["Content-Type"] = "text/html"
+        r._content = b"<html><body>Bad Gateway</body></html>"
+        return r
+
+    client._req_session.send = _send
+    try:
+        with pytest.raises(PortalRequestError) as err:
+            client.list_datasets()
+        assert err.value.status_code == 502
+    finally:
+        del client._req_session.send
+
+    # Logs in again once the server is back
+    client.list_datasets()

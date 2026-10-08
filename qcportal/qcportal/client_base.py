@@ -36,6 +36,8 @@ AllowedConnectionExceptions = (
     ConnectionError,
     requests.exceptions.Timeout,
     requests.exceptions.ConnectionError,
+    # The connection was dropped while the response was being read (eg, the server was stopped mid-request)
+    requests.exceptions.ChunkedEncodingError,
     urllib3.exceptions.TimeoutError,
 )
 
@@ -389,6 +391,12 @@ class PortalClientBase:
                 msg = ret.json()["msg"]
             except:
                 msg = ret.reason
+
+            # The server (or a proxy in front of it) is having problems - this says nothing
+            # about whether the credentials are valid
+            if ret.status_code >= 500:
+                raise PortalRequestError(f"Login failed: {msg}", ret.status_code, {"msg": msg})
+
             raise AuthenticationFailure(msg)
 
     def _refresh_JWT_token(self) -> None:
