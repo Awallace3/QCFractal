@@ -62,6 +62,7 @@ def run(inp):
 
 def compute(input_data, program, task_config):
     record("compute", [input_data], task_config)
+    print("this should not end up in the json")
     return run(input_data)
 
 def compute_batch(inputs, program, *, task_config):

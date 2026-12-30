@@ -63,14 +63,16 @@ if __name__ == "__main__":
     with open(function_kwargs_file, "r") as f:
         function_kwargs = json.load(f)
 
-    if "inputs" in function_kwargs:
-        # A stray print would lose the whole batch, so send anything but our json to stderr
-        json_out = os.fdopen(os.dup(1), "w")
-        os.dup2(2, 1)
+    # Programs may print to stdout, which would make our json unreadable. So send anything else to stderr
+    json_out = os.fdopen(os.dup(1), "w")
+    os.dup2(2, 1)
 
-        with json_out:
-            json.dump([_finalize(x) for x in qcengine.compute_batch(**function_kwargs)], json_out)
+    if "inputs" in function_kwargs:
+        ret = [_finalize(x) for x in qcengine.compute_batch(**function_kwargs)]
     elif "procedure" in function_kwargs:
-        print(json.dumps(qcengine.compute_procedure(**function_kwargs).dict(encoding="json")))
+        ret = qcengine.compute_procedure(**function_kwargs).dict(encoding="json")
     else:
-        print(json.dumps(_finalize(qcengine.compute(**function_kwargs))))
+        ret = _finalize(qcengine.compute(**function_kwargs))
+
+    with json_out:
+        json.dump(ret, json_out)
