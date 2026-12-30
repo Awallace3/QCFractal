@@ -1,5 +1,6 @@
 import json
 import os
+import select
 import sys
 
 import qcengine
@@ -60,23 +61,40 @@ def _finalize(ret):
     return ret.convert_v(QCEL_V1V2_SHIM_CODE).model_dump(mode="json")
 
 
+def _serve(json_in, json_out, idle_timeout):
+    """Runs batches (one per line of input) until there is nothing more to do"""
+
+    # There is never more than one line waiting, so nothing can be left in the buffer of json_in
+    while select.select([json_in], [], [], idle_timeout)[0]:
+        line = json_in.readline()
+        if not line:
+            break
+
+        ret = [_finalize(x) for x in qcengine.compute_batch(**json.loads(line), return_version=2)]
+        json_out.write(json.dumps(ret) + "\n")
+        json_out.flush()
+
+
 if __name__ == "__main__":
-    function_kwargs_file = sys.argv[1]
-
-    with open(function_kwargs_file, "r") as f:
-        function_kwargs = json.load(f)
-
     # Programs may print to stdout, which would make our json unreadable. So send anything else to stderr
     json_out = os.fdopen(os.dup(1), "w")
     os.dup2(2, 1)
 
-    if "inputs" in function_kwargs:
-        ret = [_finalize(x) for x in qcengine.compute_batch(**function_kwargs, return_version=2)]
-    else:
-        if "procedure" in function_kwargs:
-            function_kwargs["program"] = function_kwargs.pop("procedure")
+    if sys.argv[1] == "--serve":
+        # Similarly, programs must not read our input
+        json_in = os.fdopen(os.dup(0), "r")
+        os.dup2(os.open(os.devnull, os.O_RDONLY), 0)
 
-        ret = _finalize(qcengine.compute(**function_kwargs, return_dict=False, return_version=2))
+        _serve(json_in, json_out, float(sys.argv[2]))
+        sys.exit()
+
+    with open(sys.argv[1], "r") as f:
+        function_kwargs = json.load(f)
+
+    if "procedure" in function_kwargs:
+        function_kwargs["program"] = function_kwargs.pop("procedure")
+
+    ret = _finalize(qcengine.compute(**function_kwargs, return_dict=False, return_version=2))
 
     with json_out:
         json.dump(ret, json_out)

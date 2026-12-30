@@ -12,9 +12,9 @@ from typing import TYPE_CHECKING
 import pytest
 from parsl.executors.high_throughput.interchange import ManagerLost
 
-from qcfractalcompute.apps import app_manager
+from qcfractalcompute.apps import app_manager, warm
 from qcfractalcompute.apps.app_manager import AppManager, BatchGroup
-from qcfractalcompute.apps.qcengine import qcengine_batch_conda_app
+from qcfractalcompute.apps.qcengine import qcengine_batch_conda_app, qcengine_conda_app
 from qcfractalcompute.compute_manager import ComputeManager
 from qcfractalcompute.config import FractalComputeConfig
 from qcportal.compression import CompressionEnum, compress
@@ -28,35 +28,42 @@ if TYPE_CHECKING:
 # real programs nor a version of qcengine with compute_batch. The energy is the number of the input's
 # method (e<n>), and every call is recorded in a file.
 _fake_qcengine = """
-import json, os, signal
+import json, os, signal, time
 from types import SimpleNamespace
 from qcelemental.models.v1 import AtomicInput
 from qcelemental.models.v2 import AtomicResult, FailedOperation, Provenance
 
 __version__ = "0.1"
 here = os.path.dirname(__file__)
-limits = {"native": 4, "plain": 1}
+broken = False
+default_sizes = {"native": 2, "plain": 1}
 
 def list_available_programs():
-    return list(limits)
+    return list(default_sizes)
 
 def list_available_procedures():
     return []
 
 def get_program(name):
-    return SimpleNamespace(get_version=lambda: "1.0", max_batch_size=limits[name])
+    return SimpleNamespace(get_version=lambda: "1.0", default_batch_size=default_sizes[name])
 
-def record(kind, inputs, task_config):
+def record(kind, inputs, **kwargs):
     with open(os.path.join(here, "calls.jsonl"), "a") as f:
         methods = [x["model"]["method"] for x in inputs]
-        f.write(json.dumps({"kind": kind, "methods": methods, "task_config": task_config}) + "\\n")
+        info = {"kind": kind, "methods": methods, "pid": os.getpid(), "time": time.time(), **kwargs}
+        f.write(json.dumps(info) + "\\n")
 
 def run(inp):
+    global broken
     method = inp["model"]["method"]
     if method == "crash":
         os.kill(os.getpid(), signal.SIGKILL)
     if method == "fail":
         return FailedOperation(input_data=inp, error={"error_type": "input_error", "error_message": "bad input"})
+    if method == "break" or broken:
+        # Like an error on a GPU, which causes everything afterwards to fail
+        broken = True
+        return FailedOperation(input_data=inp, error={"error_type": "unknown_error", "error_message": "broken"})
     input_data = AtomicInput(**inp).convert_v(2)
     return AtomicResult(
         input_data=input_data,
@@ -70,16 +77,16 @@ def run(inp):
 
 def compute(input_data, program, task_config, return_dict, return_version):
     assert return_version == 2 and not return_dict
-    record("compute", [input_data], task_config)
+    record("compute", [input_data], task_config=task_config)
     print("this should not end up in the json")
     return run(input_data)
 
-def compute_batch(inputs, program, *, task_config, return_version):
+def compute_batch(inputs, program, *, task_config, return_version, max_batch_size=None):
     assert return_version == 2
-    record("batch", inputs, task_config)
+    record("batch", inputs, task_config=task_config, max_batch_size=max_batch_size)
     print("this should not end up in the json")
     ret = [run(x) for x in inputs]
-    if any(x["model"]["method"] == "e99" for x in inputs):
+    if len(inputs) > 1 and any(x["model"]["method"] == "e99" for x in inputs):
         ret.pop()
     return ret
 """
@@ -94,11 +101,12 @@ def fake_qcengine(tmp_path, monkeypatch):
 
     def clear_cache():
         app_manager.discover_programs_conda.cache_clear()
-        app_manager.discover_batch_limits_conda.cache_clear()
+        app_manager.discover_batch_programs_conda.cache_clear()
 
     clear_cache()
     yield package
     clear_cache()
+    warm.stop_warm_process()
 
 
 def _calls(package):
@@ -129,8 +137,8 @@ def _task(task_id, method, program="native", function="qcengine.compute"):
     )
 
 
-def _run_batch(tmp_path, methods):
-    tasks = [_task(i, m) for i, m in enumerate(methods)]
+def _run_batch(tmp_path, methods, program="native"):
+    tasks = [_task(i, m, program) for i, m in enumerate(methods)]
     return qcengine_batch_conda_app(
         [t.id for t in tasks],
         [t.record_id for t in tasks],
@@ -146,6 +154,7 @@ def test_batch_app_mixed(fake_qcengine, tmp_path):
     # One process with the resources of one worker, and nothing is run twice
     (call,) = _calls(fake_qcengine)
     assert call["kind"] == "batch"
+    assert call["max_batch_size"] == 16
     assert call["task_config"] == {"ncores": 3, "memory": 5.0, "scratch_directory": None}
 
     assert [results[i].success for i in range(3)] == [True, False, True]
@@ -160,16 +169,29 @@ def test_batch_app_mixed(fake_qcengine, tmp_path):
     assert len({r.walltime for r in results.values()}) == 1
 
 
-@pytest.mark.parametrize("bad_method, bad_success", [("crash", False), ("e99", True)])
-def test_batch_app_fallback(fake_qcengine, tmp_path, bad_method, bad_success):
-    # The process dies, or returns the wrong number of results
+@pytest.mark.parametrize(
+    "bad_method, bad_success, n_processes",
+    [
+        ("crash", False, 3),  # the process dies, both in the batch and by itself
+        ("break", False, 3),  # the process can't be used afterwards
+        ("e99", True, 2),  # wrong number of results from the batch
+    ],
+)
+def test_batch_app_fallback(fake_qcengine, tmp_path, bad_method, bad_success, n_processes):
     results = _run_batch(tmp_path, ["e0", bad_method, "e2"])
 
+    # A result from before the process was broken can still be used
+    rerun = ["e0", bad_method, "e2"] if bad_method != "break" else [bad_method, "e2"]
     calls = _calls(fake_qcengine)
-    assert [c["kind"] for c in calls] == ["batch", "compute", "compute", "compute"]
+    assert [c["methods"] for c in calls] == [["e0", bad_method, "e2"], *([m] for m in rerun)]
+    assert len({c["pid"] for c in calls}) == n_processes
+
     assert [results[i].success for i in range(3)] == [True, bad_success, True]
     assert [results[i].result["return_result"] for i in (0, 2)] == [0.0, 2.0]
-    assert all(r.batch_error is not None for r in results.values())
+    assert [r.batch_error is not None for r in results.values()] == [m in rerun for m in ("e0", bad_method, "e2")]
+    assert {"crash": "error code -9", "break": "broken", "e99": "list of 3 results"}[bad_method] in results[
+        1
+    ].batch_error
 
 
 @pytest.mark.parametrize("bad_output", [None, {}, {"success": False}, {"success": True, "stdout": "x"}])
@@ -179,29 +201,61 @@ def test_batch_app_malformed_item(fake_qcengine, tmp_path, monkeypatch, bad_outp
     if bad_output and "stdout" in bad_output:
         bad_output["schema_name"] = "qcschema_output"  # extras is missing
 
-    import qcfractalcompute.apps.helpers as helpers
-
-    real_command = helpers.run_conda_command
-    fake_output = [(SimpleNamespace(returncode=0, stdout=json.dumps(output)), 6.0)]
-    monkeypatch.setattr(
-        helpers, "run_conda_command", lambda *args: fake_output.pop() if fake_output else real_command(*args)
-    )
+    real_run, fake_output = warm.run_warm, [output]
+    monkeypatch.setattr(warm, "run_warm", lambda *args: fake_output.pop() if fake_output else real_run(*args))
 
     results = _run_batch(tmp_path, ["e0", "e1", "e2"])
     assert [c["methods"] for c in _calls(fake_qcengine)] == [["e1"]]
     assert results[1].result["return_result"] == 1.0
     assert [results[i].batch_error is None for i in range(3)] == [True, False, True]
-    assert results[0].walltime == 2.0 and results[1].walltime > 2.0
+
+
+def test_warm_process(fake_qcengine, tmp_path, monkeypatch):
+    # Changes what the process of this thread is used for. Every line is for a new process
+    _run_batch(tmp_path, ["e0", "e1"])
+    _run_batch(tmp_path, ["fail", "e3"])
+    _run_batch(tmp_path, ["e4"])
+
+    _run_batch(tmp_path, ["e5"], program="plain")
+
+    task = _task(6, "e6")
+    first = warm._worker.process
+    qcengine_conda_app(6, task.function_kwargs_compressed, _config(tmp_path).executors["local"], None)
+    assert first.proc.returncode == 0  # Its memory is available to other tasks
+
+    _run_batch(tmp_path, ["e7"])
+
+    warm._worker.process.last_used -= warm.IDLE_TIMEOUT + 1
+    _run_batch(tmp_path, ["e8"])
+
+    pids = [c["pid"] for c in _calls(fake_qcengine)]
+    assert [pids.index(pid) for pid in pids] == [0, 0, 0, 3, 4, 5, 6]
+
+
+def test_warm_process_ends(fake_qcengine, tmp_path, monkeypatch):
+    processes = []
+
+    def run():
+        _run_batch(tmp_path, ["e0"])
+        processes.append(warm._worker.process.proc)
+
+    # With the worker (in this case, a thread)
+    thread = threading.Thread(target=run)
+    thread.start()
+    thread.join()
+    assert processes[0].wait(timeout=10) == 0
+
+    # After having nothing to do
+    monkeypatch.setattr(warm, "IDLE_TIMEOUT", -59.5)
+    run()
+    assert processes[1].wait(timeout=10) == 0
 
 
 def test_batch_groups(fake_qcengine, tmp_path):
     apps = AppManager(_config(tmp_path, max_batch_size=3))
     group = apps.get_batch_group("local", _task(1, "e1"))
     assert group == apps.get_batch_group("local", _task(2, "e2"))
-    assert (group.program, group.max_size) == ("native", 3)
-
-    # The limit of the harness also applies
-    assert AppManager(_config(tmp_path, max_batch_size=9)).get_batch_group("local", _task(1, "e1")).max_size == 4
+    assert group.program == "native"
 
     # Program doesn't support it, not a singlepoint, or not enabled
     assert apps.get_batch_group("local", _task(1, "e1", "plain")) is None
@@ -226,7 +280,7 @@ def test_batch_groups_separate_environments(tmp_path, monkeypatch):
 
     cache = {env: programs(env) for env in ("env_a", "env_b")}
     monkeypatch.setattr(app_manager, "discover_programs_conda", cache.__getitem__)
-    monkeypatch.setattr(app_manager, "discover_batch_limits_conda", {"env_a": {"env_a": 4}, "env_b": {}}.__getitem__)
+    monkeypatch.setattr(app_manager, "discover_batch_programs_conda", {"env_a": ["env_a"], "env_b": []}.__getitem__)
 
     apps = AppManager(_config(tmp_path, environments={"use_manager_environment": False, "conda": ["env_a", "env_b"]}))
     assert apps.get_batch_group("local", _task(1, "e1", "env_a")).app_function.keywords == {"conda_env_name": "env_a"}
@@ -236,7 +290,7 @@ def test_batch_groups_separate_environments(tmp_path, monkeypatch):
 @pytest.mark.parametrize(
     "n_tasks, n_workers, n_busy, sizes",
     [
-        (10, 1, 0, [3, 3, 4]),  # as few batches as possible, never more than max_size
+        (10, 1, 0, [3, 3, 4]),  # as few batches as possible, never more than max_batch_size
         (3, 1, 0, [3]),  # doesn't wait for more tasks
         (4, 2, 0, [2, 2]),  # doesn't leave a worker idle
         (4, 2, 1, [4]),
@@ -244,9 +298,9 @@ def test_batch_groups_separate_environments(tmp_path, monkeypatch):
     ],
 )
 def test_batch_sizes(tmp_path, monkeypatch, n_tasks, n_workers, n_busy, sizes):
-    group = BatchGroup(None, "native", 4)
+    group = BatchGroup(None, "native")
     manager = object.__new__(ComputeManager)
-    manager.manager_config = _config(tmp_path)
+    manager.manager_config = _config(tmp_path, max_batch_size=4)
     manager.dflow_kernel = SimpleNamespace(executors={"local": None})
     manager.app_manager = SimpleNamespace(
         get_batch_group=lambda _, t: group if "native" in t.required_programs else None
@@ -262,7 +316,7 @@ def test_batch_sizes(tmp_path, monkeypatch, n_tasks, n_workers, n_busy, sizes):
     batches = manager._plan_batches("local", tasks)
     assert [len(batch) for _, batch in batches] == sizes
     assert [t for _, batch in batches for t in batch] == tasks
-    assert all(g == (group if len(batch) > 1 else None) for g, batch in batches)
+    assert all(g == group for g, _ in batches)
 
     # Order of submission follows the order of the claim (that is, priority)
     batches = manager._plan_batches("local", [_task(100, "e1", "plain"), *tasks, _task(101, "e1", "plain")])
@@ -296,7 +350,7 @@ def test_manager_batch_full(snowflake: QCATestingSnowflake, fake_qcengine, tmp_p
     record_ids = [add("native", m, i) for i, m in enumerate(methods)]
     plain_ids = [add("plain", "e1", i) for i in range(3)]
 
-    compute = ComputeManager(_config(tmp_path, uri=snowflake.get_uri()))
+    compute = ComputeManager(_config(tmp_path, uri=snowflake.get_uri(), max_batch_size=4))
     compute_thread = threading.Thread(target=compute.start, kwargs={"manual_updates": True}, daemon=True)
     compute_thread.start()
     max_claimed = 0
@@ -329,11 +383,65 @@ def test_manager_batch_full(snowflake: QCATestingSnowflake, fake_qcengine, tmp_p
 
     # At most 3 full batches claimed for the only worker
     calls = _calls(fake_qcengine)
-    batches = [c["methods"] for c in calls if c["kind"] == "batch"]
+    batches = [c["methods"] for c in calls if c["kind"] == "batch" and len(c["methods"]) > 1]
     assert 3 < max_claimed <= 12
-    assert all(1 < len(b) <= 4 for b in batches)
+    assert all(len(b) <= 4 for b in batches)
 
     # Only tasks in the same batch as the crash were run a second time
     (crashed,) = [b for b in batches if "crash" in b]
     counts = Counter(m for c in calls for m in c["methods"])
     assert all(counts[m] == (2 if m in crashed else 1) for m in methods if m != "e1")
+
+
+def test_manager_warm(snowflake: QCATestingSnowflake, fake_qcengine, tmp_path):
+    # Batches are much faster than the time between updates (30 seconds by default)
+    client = snowflake.client()
+    methods = [f"e{i}" for i in range(58)]
+    methods[49] = "crash"
+    molecule = Molecule(symbols=["He"], geometry=[0.0, 0.0, 0.0])
+    record_ids = [client.add_singlepoints(molecule, "native", "energy", m, None)[1][0] for m in methods]
+
+    compute = ComputeManager(_config(tmp_path, uri=snowflake.get_uri(), max_batch_size=4))
+    returned = []
+    return_finished = compute._return_finished
+
+    def record_return(results):
+        ret = return_finished(results)
+        returned.append((time.time(), ret.n_accepted))
+        return ret
+
+    compute._return_finished = record_return
+    compute_thread = threading.Thread(target=compute.start, daemon=True)
+    start_time = time.time()
+    compute_thread.start()
+
+    try:
+        while compute.statistics.total_finished_tasks < 58 and time.time() < start_time + 60:
+            time.sleep(0.1)
+        elapsed = time.time() - start_time
+    finally:
+        compute.stop()
+        compute_thread.join()
+
+    assert elapsed < 25
+    for method, record in zip(methods, client.get_records(record_ids)):
+        if method == "crash":
+            assert record.status == RecordStatusEnum.error
+        else:
+            assert record.status == RecordStatusEnum.complete
+            assert record.return_result == float(method[1:])
+
+    calls = _calls(fake_qcengine)
+    (crashed,) = [c for c in calls if len(c["methods"]) > 1 and "crash" in c["methods"]]
+    before = calls[: calls.index(crashed) + 1]
+
+    # Everything until the crash ran in a single process, as did everything after it was dealt with
+    assert len(before) >= 12
+    assert len({c["pid"] for c in before}) == 1
+    assert len({c["pid"] for c in calls}) == 3
+    assert calls[-1]["methods"][-1] == "e57"
+
+    # Results are returned along the way, so what is lost can never be more than what was claimed (three batches)
+    assert sum(n for _, n in returned) == 58
+    assert max(n for _, n in returned) <= 12
+    assert sum(n for t, n in returned if t < crashed["time"]) >= 36
