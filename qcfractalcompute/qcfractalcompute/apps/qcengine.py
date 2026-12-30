@@ -49,6 +49,21 @@ def qcengine_conda_app(
         return run_conda_subprocess(conda_env_name, cmd, executor_config.scratch_directory, {})
 
 
+def _is_final(output: Any, is_batch: bool) -> bool:
+    """
+    Whether an output from qcengine can be returned as the result of a task
+
+    An unexpected error in a batch may be due to another task, or due to running them together
+    (for example, not enough memory).
+    """
+
+    if output["success"] is True:
+        return True
+
+    error_type, _ = output["error"]["error_type"], output["error"]["error_message"]  # Must exist for a failure
+    return error_type == "input_error" or not is_batch
+
+
 def qcengine_batch_conda_app(
     task_ids: List[int],
     record_ids: List[int],
@@ -57,74 +72,80 @@ def qcengine_batch_conda_app(
     conda_env_name: Optional[str],
 ) -> Dict[int, AppTaskResult]:
     """
-    Runs several qcengine.compute tasks in a single process via qcengine.compute_batch
+    Runs several qcengine.compute tasks together via qcengine.compute_batch
 
-    The batch gets the resources of one worker. Every task gets exactly one entry in the returned dictionary.
-    A task without a usable result from the batch (the process died, or its output is missing or malformed)
-    is run once more by itself, so a single bad task can't cause the others to fail.
+    This uses a process that stays alive between batches (see warm.py), and which has the resources of one worker.
+    Every task gets exactly one entry in the returned dictionary. If the process dies, its output is malformed, or
+    a task fails unexpectedly, the affected tasks are run once more, one at a time and in a new process. So a single
+    bad task can't cause the others to fail.
     """
 
-    import json
+    import time
     from qcportal.compression import decompress, CompressionEnum
-    from qcfractalcompute.apps.helpers import run_conda_command
+    from qcfractalcompute.apps.warm import run_warm, stop_warm_process
     from qcfractalcompute.compress import compress_result
-    from qcfractalcompute.run_scripts import get_script_path
 
-    n_tasks = len(task_ids)
     all_kwargs = [decompress(x, CompressionEnum.zstd) for x in function_kwargs_compressed]
-    batch_kwargs = {
-        "inputs": [x["input_data"] for x in all_kwargs],
-        "program": all_kwargs[0]["program"],
-        "task_config": _task_config(executor_config),
-    }
+    program = all_kwargs[0]["program"]
+    results: Dict[int, AppTaskResult] = {}
 
-    with tempfile.NamedTemporaryFile("w") as f:
-        json.dump(batch_kwargs, f)
-        f.flush()
+    def run(indices: List[int]) -> str:
+        """Runs some of the tasks, and stores all results that are final. Returns the reason for any that aren't"""
 
-        cmd = ["python3", get_script_path("qcengine_compute.py"), f.name]
-        proc, walltime = run_conda_command(conda_env_name, cmd, executor_config.scratch_directory, {})
+        function_kwargs = {
+            "inputs": [all_kwargs[i]["input_data"] for i in indices],
+            "program": program,
+            "task_config": _task_config(executor_config),
+            "max_batch_size": executor_config.max_batch_size,  # The default of the harness may be smaller
+        }
 
-    # Split the cost of the batch evenly, so that the sum over tasks is the actual walltime
-    walltime /= n_tasks
-
-    outputs = [None] * n_tasks
-    batch_error = "No usable result for this task in the output of the batch"
-
-    if proc.returncode != 0:
-        batch_error = f"Batch process failed with error code {proc.returncode}\nstderr: {proc.stderr}"
-    else:
+        time_0 = time.time()
         try:
-            parsed = json.loads(proc.stdout)
-            if isinstance(parsed, list) and len(parsed) == n_tasks:
-                outputs = parsed
-            else:
-                batch_error = f"Batch process did not return a list of {n_tasks} results"
-        except json.JSONDecodeError:
-            batch_error = f"Failed to parse JSON from batch process stdout: {proc.stdout}"
-
-    results = {}
-    for task_id, record_id, kwargs_compressed, output in zip(task_ids, record_ids, function_kwargs_compressed, outputs):
-        try:
-            if output["success"] is not True:
-                output["error"]["error_type"], output["error"]["error_message"]  # Must exist for a failure
-
-            results[task_id] = AppTaskResult(
-                success=output["success"], walltime=walltime, result_compressed=compress_result(output)
-            )
-            continue
-        except Exception:
-            pass
-
-        try:
-            result = qcengine_conda_app(record_id, kwargs_compressed, executor_config, conda_env_name)
+            outputs = run_warm(conda_env_name, program, executor_config.scratch_directory, function_kwargs)
+            reason = "No usable result for this task in the output of the batch"
         except Exception as e:
-            failed_op = {"success": False, "error": {"error_type": type(e).__name__, "error_message": str(e)}}
-            result = AppTaskResult(success=False, walltime=0.0, result_compressed=compress_result(failed_op))
+            outputs = [None] * len(indices)
+            reason = str(e)
 
-        result.walltime += walltime
-        result.batch_error = batch_error
-        results[task_id] = result
+        # Split the cost of the batch evenly, so that the sum over tasks is the actual walltime
+        walltime = (time.time() - time_0) / len(indices)
+
+        for i, output in zip(indices, outputs):
+            walltimes[i] += walltime
+            try:
+                if _is_final(output, is_batch=len(indices) > 1):
+                    results[task_ids[i]] = AppTaskResult(
+                        success=output["success"], walltime=walltimes[i], result_compressed=compress_result(output)
+                    )
+                else:
+                    reason = f"Unexpected error in the batch: {output['error']['error_message']}"
+                expected = output["success"] or output["error"]["error_type"] == "input_error"
+            except Exception:
+                expected = False
+
+            # Some errors affect everything that is run afterwards (like those from a GPU)
+            if not expected:
+                stop_warm_process()
+
+        return reason
+
+    walltimes = [0.0] * len(task_ids)
+    batch_error = run(list(range(len(task_ids))))
+
+    for i, task_id in enumerate(task_ids):
+        if task_id in results:
+            continue
+
+        # A batch of one has already been run by itself
+        error = run([i]) if len(task_ids) > 1 else batch_error
+        if task_id not in results:
+            failed_op = {"success": False, "error": {"error_type": "RuntimeError", "error_message": error}}
+            results[task_id] = AppTaskResult(
+                success=False, walltime=walltimes[i], result_compressed=compress_result(failed_op)
+            )
+
+        if len(task_ids) > 1:
+            results[task_id].batch_error = batch_error
 
     return results
 

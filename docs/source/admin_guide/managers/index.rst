@@ -173,28 +173,34 @@ Using the ``local`` executor type is also recommended for running a compute mana
 
 .. _compute-manager-batching:
 
-Running several calculations in one process
--------------------------------------------
+Running fast calculations in batches
+------------------------------------
 By default, every task is run in its own process. For fast calculations (force fields, machine-learned potentials),
-starting that process and loading the program can take longer than the calculation itself.
+starting that process and loading the program can take much longer than the calculation itself.
 
-Setting ``max_batch_size`` on an executor allows a worker to run several singlepoint calculations in a single process::
+With ``max_batch_size``, each worker of an executor instead keeps one process running, and gives it one batch of singlepoint
+calculations after another. A model that the QCEngine harness has loaded stays loaded, and the harness may evaluate all molecules
+of a batch together. For example, for machine-learned potentials on a GPU::
 
     executors:
-      local_executor:
-        type: local
-        max_batch_size: 16            # default is 1, which disables batching
+      gpu_executor:
+        type: slurm
+        workers_per_node: 1           # each worker loads its own model, so use one per GPU
+        max_batch_size: 16            # default is 1, which disables all of this
         ...
 
-- Only programs whose QCEngine harness supports it are batched. This requires a version of QCEngine with
-  ``qcengine.compute_batch`` in the environment used for computation, and a harness with ``max_batch_size`` greater than one.
-  The smaller of the two limits is used. All other tasks are run individually, as are all tasks in apptainer images.
-- A batch contains tasks for the same program and environment, and uses the cores and memory of one worker. What is shared
-  between the calculations (the process, imported modules, a loaded model, etc) is up to the harness.
-- Batches are formed from the tasks that are available. A worker never waits for a batch to fill up, and tasks are spread over
-  idle workers first.
-- A manager may claim up to three batches (rather than three tasks) per worker. Results are returned only when the whole batch
-  is finished, so choose a size for which a batch comfortably fits in the walltime of the worker. Larger batches are not
-  always faster.
-- Each record is returned separately, with its own result or error. If the process running a batch dies or its output is
-  unusable, the affected tasks are run again individually. If the worker itself is lost, all its tasks are returned as errors.
+- **Which tasks:** Singlepoints with a program whose QCEngine harness supports batches (``default_batch_size`` greater than one).
+  This requires a version of QCEngine with ``qcengine.compute_batch`` in the environment used for computation. All other tasks are
+  run individually, as are all tasks in apptainer images.
+- **Batch size:** This may be larger than the default of the harness. Start with 16. Larger batches can be faster on a GPU, but
+  need more memory, put more tasks at risk if something goes wrong, and may affect the precision of the results (see the
+  documentation of the harness). A worker never waits for a batch to fill up.
+- **Returning results:** Each batch is returned on the first update after it has finished. The manager does not wait for the next
+  regular update (``update_frequency``) if a worker is about to run out of batches. A manager claims at most three batches
+  per worker, and that is the most that can be lost or has to be repeated.
+- **Failures:** Each record has its own result or error. If the process dies or a calculation fails for any reason other than bad
+  input, the process is replaced, and the affected tasks of that batch are run once more, one at a time. If the worker itself is
+  lost, the batches it was given are returned as errors.
+- **Resources:** The process has the cores and memory of one worker. It is stopped if the worker is given a different program or
+  environment, after five minutes without tasks, and when the worker ends. Mixing programs in the same executor may therefore
+  cause models to be loaded repeatedly.

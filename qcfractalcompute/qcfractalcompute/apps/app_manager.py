@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Callable, Dict, List, NamedTuple, Set, Any, Op
 import parsl
 
 from qcfractalcompute.apps.geometric import geometric_nextchain_conda_app, geometric_nextchain_apptainer_app
-from qcfractalcompute.apps.helpers import run_apptainer, run_conda_command
+from qcfractalcompute.apps.helpers import run_apptainer, conda_popen_args
 from qcfractalcompute.apps.qcengine import qcengine_conda_app, qcengine_batch_conda_app, qcengine_apptainer_app
 from qcfractalcompute.run_scripts import get_script_path
 from qcportal.record_models import RecordTask
@@ -63,21 +63,19 @@ class BatchGroup(NamedTuple):
 
     app_function: Callable
     program: str
-    max_size: int
 
 
 @lru_cache()
-def discover_batch_limits_conda(conda_env_name: Optional[str]) -> Dict[str, int]:
+def discover_batch_programs_conda(conda_env_name: Optional[str]) -> List[str]:
     """
-    Obtain the programs in an environment that support batches, and the maximum batch size of each
+    Obtain the programs in an environment that support batches
     """
 
-    cmd = ["python3", get_script_path("qcengine_batch_limits.py")]
+    cmd = ["python3", get_script_path("qcengine_batch_programs.py")]
     with tempfile.TemporaryDirectory() as tmpdir:
-        proc_result, _ = run_conda_command(conda_env_name, cmd, tmpdir, {})
+        result = subprocess.check_output(**conda_popen_args(conda_env_name, cmd, tmpdir, {}), universal_newlines=True)
 
-    proc_result.check_returncode()
-    return json.loads(proc_result.stdout)
+    return json.loads(result)
 
 
 @lru_cache()
@@ -114,7 +112,7 @@ class AppManager:
         # key is executor label
         self._parsl_apps = {}
 
-        # key is executor label, then the (scalar) app function. Value is (batch app function, max size per program)
+        # key is executor label, then the (scalar) app function. Value is (batch app function, programs)
         self._batch_apps = {}
 
         for executor_label, executor_config in manager_config.executors.items():
@@ -132,13 +130,10 @@ class AppManager:
             # Not available for apptainer - those tasks always run individually
             if executor_config.max_batch_size > 1:
                 for conda_env in ([None] if use_current_env else []) + list(conda_envs):
-                    limits = {
-                        program: min(limit, executor_config.max_batch_size)
-                        for program, limit in discover_batch_limits_conda(conda_env).items()
-                    }
+                    programs = discover_batch_programs_conda(conda_env)
                     app_function = discover_programs_conda(conda_env)["qcengine.compute"]["app_function"]
                     batch_app_function = partial(qcengine_batch_conda_app, conda_env_name=conda_env)
-                    self._batch_apps[executor_label][app_function] = (batch_app_function, limits)
+                    self._batch_apps[executor_label][app_function] = (batch_app_function, programs)
 
             # Check the current environment
             if use_current_env:
@@ -197,11 +192,11 @@ class AppManager:
             return None
 
         program = task_programs.pop()
-        batch_app_function, limits = self._batch_apps[executor_label][func]
-        if program not in limits:
+        batch_app_function, programs = self._batch_apps[executor_label][func]
+        if program not in programs:
             return None
 
-        return BatchGroup(batch_app_function, program, limits[program])
+        return BatchGroup(batch_app_function, program)
 
     def get_batch_app(self, dflow_kernel: DataFlowKernel, executor_label: str, group: BatchGroup) -> Any:
         return parsl.python_app(group.app_function, data_flow_kernel=dflow_kernel, executors=[executor_label])

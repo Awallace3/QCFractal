@@ -81,8 +81,9 @@ class ExecutorConfig(QCFComputeConfigBase):
     max_batch_size: int = Field(
         1,
         ge=1,
-        description="Maximum number of singlepoint tasks to run together in one worker process. The default of 1 "
-        "disables batching. Larger values only affect programs whose QCEngine harness advertises support for batches.",
+        description="Maximum number of singlepoint tasks to run together, in a process that stays alive between "
+        "batches. The default of 1 disables this, and starts a process for every task. Larger values only affect programs whose QCEngine harness supports batches, and may "
+        "exceed the default size of the harness.",
     )
 
     extra_executor_options: Dict[str, Any] = {}

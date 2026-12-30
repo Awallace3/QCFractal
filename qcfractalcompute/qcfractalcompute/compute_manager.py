@@ -9,6 +9,7 @@ import time
 import traceback
 import uuid
 from collections import defaultdict
+from functools import partial
 from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
 import parsl.executors.high_throughput.interchange
@@ -41,6 +42,10 @@ if TYPE_CHECKING:
     from parsl.executors.base import ParslExecutor
 
 
+# Time (in seconds) between a worker running out of batches and updating
+EARLY_UPDATE_DELAY = 0.1
+
+
 class InterruptableScheduler(sched.scheduler):
     """
     A scheduler that can be interrupted
@@ -48,7 +53,16 @@ class InterruptableScheduler(sched.scheduler):
 
     def __init__(self):
         self._int_event = threading.Event()
-        super().__init__(time.monotonic, self._int_event.wait)
+        super().__init__(time.monotonic, self._sleep)
+
+    def _sleep(self, delay):
+        if self._int_event.wait(delay):
+            self._int_event.clear()
+
+    def enter_early(self, delay, action):
+        # Wakes up the scheduler, since it may currently be waiting for a later event
+        self.enter(delay, 1, action)
+        self._int_event.set()
 
     def interrupt(self):
         # Clear all events in the queue, then interrupt the current sleep period
@@ -203,6 +217,10 @@ class ComputeManager:
         # This is used to prevent the manager from starting new tasks in the scheduler
         self._is_stopping = False
 
+        # Is an update already scheduled in addition to the regular ones?
+        self._early_update_requested = False
+        self._manual_updates = False
+
         # Number of failed heartbeats. After missing a bunch, we will shutdown
         self._failed_heartbeats = 0
 
@@ -268,7 +286,7 @@ class ComputeManager:
         """
 
         return {
-            ex_label: len({id(future) for future in futures.values() if not future.done()})
+            ex_label: len({id(future) for future in list(futures.values()) if not future.done()})
             for ex_label, futures in self._task_futures.items()
         }
 
@@ -293,6 +311,7 @@ class ComputeManager:
             usage_tracking=self.manager_config.parsl_usage_tracking,
         )
         self.dflow_kernel = DataFlowKernel(self.parsl_config)
+        self._manual_updates = manual_updates
 
         for ex_label, ex_config in self.manager_config.executors.items():
             ex = build_executor(ex_label, ex_config)
@@ -511,7 +530,7 @@ class ComputeManager:
         for group, group_tasks in self._group_tasks(executor_label, tasks)[1].items():
             # Only ask for tasks which can be added to the batches
             group_programs = {p: programs[p] for p in (group.program, "qcengine")}
-            limit = len(group_tasks) * (group.max_size - 1)
+            limit = len(group_tasks) * (self.manager_config.executors[executor_label].max_batch_size - 1)
 
             try:
                 new_tasks.extend(self.client.claim(group_programs, compute_tags, limit))
@@ -531,6 +550,7 @@ class ComputeManager:
         The group is None for a task that is to be run by itself.
         """
 
+        max_batch_size = self.manager_config.executors[executor_label].max_batch_size
         single_tasks, groups = self._group_tasks(executor_label, tasks)
         batches: List[Tuple[Optional[BatchGroup], List[RecordTask]]] = [(None, [task]) for task in single_tasks]
 
@@ -541,12 +561,12 @@ class ComputeManager:
         for group, group_tasks in groups.items():
             # Make as few batches as possible, but don't leave workers idle just to fill up a batch
             n_tasks = len(group_tasks)
-            n_batches = max(math.ceil(n_tasks / group.max_size), min(n_tasks, n_idle))
+            n_batches = max(math.ceil(n_tasks / max_batch_size), min(n_tasks, n_idle))
             n_idle -= n_batches
 
             for i in range(n_batches):
                 batch = group_tasks[i * n_tasks // n_batches : (i + 1) * n_tasks // n_batches]
-                batches.append((group if len(batch) > 1 else None, batch))
+                batches.append((group, batch))
 
         # Tasks are claimed in order of tag and priority
         order = {task.id: i for i, task in enumerate(tasks)}
@@ -577,6 +597,30 @@ class ComputeManager:
             for task in batch:
                 self._task_futures[executor_label][task.id] = task_future
                 self._record_id_map[task.id] = task.record_id
+
+            if group is not None:
+                task_future.add_done_callback(partial(self._request_early_update, executor_label))
+
+    def _request_early_update(self, executor_label: str, _: ParslFuture):
+        """
+        Updates soon if a worker is about to run out of tasks. Called (from another thread) when a batch is finished
+
+        Batches can finish much faster than the update frequency.
+        """
+
+        if self._manual_updates or self._is_stopping or self._early_update_requested:
+            return
+
+        if self.n_active_workers[executor_label] > self._get_max_workers(self.dflow_kernel.executors[executor_label]):
+            return
+
+        self._early_update_requested = True
+        self.scheduler.enter_early(EARLY_UPDATE_DELAY, self._early_update)
+
+    def _early_update(self):
+        self._early_update_requested = False
+        if not self._is_stopping:
+            self.update(new_tasks=True)
 
     def _return_finished(self, results: Dict[int, AppTaskResult]) -> TaskReturnMetadata:
         # Handling of exceptions is expected to be done in the calling function
