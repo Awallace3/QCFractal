@@ -57,9 +57,13 @@ def run_apptainer(sif_path: str, command: List[str], volumes: List[Tuple[str, st
     )
 
 
-def run_conda_subprocess(
+def run_conda_command(
     conda_env_name: Optional[str], cmd: List[str], cwd: Optional[str], env: Dict[str, str]
-) -> AppTaskResult:
+) -> Tuple[subprocess.CompletedProcess, float]:
+    """
+    Runs a command in a conda environment, returning the completed process and its walltime
+    """
+
     if cwd:
         cwd = os.path.expandvars(cwd)
 
@@ -71,7 +75,13 @@ def run_conda_subprocess(
 
     time_0 = time.time()
     proc_result = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd, env=sub_env)
-    time_1 = time.time()
+    return proc_result, time.time() - time_0
+
+
+def run_conda_subprocess(
+    conda_env_name: Optional[str], cmd: List[str], cwd: Optional[str], env: Dict[str, str]
+) -> AppTaskResult:
+    proc_result, walltime = run_conda_command(conda_env_name, cmd, cwd, env)
 
     if proc_result.returncode == 0:
         try:
@@ -92,6 +102,6 @@ def run_conda_subprocess(
 
     return AppTaskResult(
         success=ret["success"],
-        walltime=time_1 - time_0,
+        walltime=walltime,
         result_compressed=compress_result(ret),
     )

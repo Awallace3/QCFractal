@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 
 import qcengine
@@ -35,29 +36,41 @@ _qcvar_transitions = {
     "valiron-mayer function couterpoise interaction energy": "vmfc-corrected interaction energy",  # note misspelling
 }
 
+
+def _finalize(ret):
+    """Clean up the qcvars of a successful AtomicResult, and convert any result to a dictionary"""
+
+    # Hacky - handle keys in qcvars
+    if ret.success and ret.extras and "qcvars" in ret.extras:
+        # Make qcvars keys all lowercase
+        ret.extras["qcvars"] = {k.lower(): v for k, v in ret.extras["qcvars"].items()}
+
+        # Remove any from qcvars that are in properties (but with underscores)
+        prop_dict = ret.properties.dict()
+        to_delete = [k for k in ret.extras["qcvars"].keys() if k.replace(" ", "_") in prop_dict.keys()]
+        for k in to_delete:
+            ret.extras["qcvars"].pop(k)
+
+        # Replace any names with underscores (and other modifications)
+        ret.extras["qcvars"] = {_qcvar_transitions.get(k, k): v for k, v in ret.extras["qcvars"].items()}
+
+    return ret.dict(encoding="json")
+
+
 if __name__ == "__main__":
     function_kwargs_file = sys.argv[1]
 
     with open(function_kwargs_file, "r") as f:
         function_kwargs = json.load(f)
 
-    if "procedure" in function_kwargs:
-        ret = qcengine.compute_procedure(**function_kwargs)
+    if "inputs" in function_kwargs:
+        # A stray print would lose the whole batch, so send anything but our json to stderr
+        json_out = os.fdopen(os.dup(1), "w")
+        os.dup2(2, 1)
+
+        with json_out:
+            json.dump([_finalize(x) for x in qcengine.compute_batch(**function_kwargs)], json_out)
+    elif "procedure" in function_kwargs:
+        print(json.dumps(qcengine.compute_procedure(**function_kwargs).dict(encoding="json")))
     else:
-        ret = qcengine.compute(**function_kwargs)
-
-        # Hacky - handle keys in qcvars
-        if ret.success and ret.extras and "qcvars" in ret.extras:
-            # Make qcvars keys all lowercase
-            ret.extras["qcvars"] = {k.lower(): v for k, v in ret.extras["qcvars"].items()}
-
-            # Remove any from qcvars that are in properties (but with underscores)
-            prop_dict = ret.properties.dict()
-            to_delete = [k for k in ret.extras["qcvars"].keys() if k.replace(" ", "_") in prop_dict.keys()]
-            for k in to_delete:
-                ret.extras["qcvars"].pop(k)
-
-            # Replace any names with underscores (and other modifications)
-            ret.extras["qcvars"] = {_qcvar_transitions.get(k, k): v for k, v in ret.extras["qcvars"].items()}
-
-    print(json.dumps(ret.dict(encoding="json")))
+        print(json.dumps(_finalize(qcengine.compute(**function_kwargs))))

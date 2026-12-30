@@ -78,6 +78,13 @@ class ExecutorConfig(QCFComputeConfigBase):
     cores_per_worker: int
     memory_per_worker: float
 
+    max_batch_size: int = Field(
+        1,
+        ge=1,
+        description="Maximum number of singlepoint tasks to run together in one worker process. The default of 1 "
+        "disables batching. Larger values only affect programs whose QCEngine harness advertises support for batches.",
+    )
+
     extra_executor_options: Dict[str, Any] = {}
 
     environments: PackageEnvironmentSettings = Field(default_factory=PackageEnvironmentSettings)
