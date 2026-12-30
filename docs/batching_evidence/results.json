@@ -1,0 +1,14 @@
+[
+  {"replicate": 1, "max_batch_size": 1, "n_tasks": 16, "launches": 16, "elapsed_s": 163.73, "worker_s": 163.61, "max_energy_diff_hartree": 0.0, "max_gradient_diff_hartree_bohr": 0.0},
+  {"replicate": 2, "max_batch_size": 1, "n_tasks": 16, "launches": 16, "elapsed_s": 167.02, "worker_s": 166.83, "max_energy_diff_hartree": 0.0, "max_gradient_diff_hartree_bohr": 0.0},
+  {"replicate": 3, "max_batch_size": 1, "n_tasks": 16, "launches": 16, "elapsed_s": 165.33, "worker_s": 165.21, "max_energy_diff_hartree": 0.0, "max_gradient_diff_hartree_bohr": 0.0},
+  {"replicate": 1, "max_batch_size": 4, "n_tasks": 16, "launches": 4, "elapsed_s": 45.85, "worker_s": 45.69, "max_energy_diff_hartree": 5.607501805116044e-07, "max_gradient_diff_hartree_bohr": 3.5762786865234375e-07},
+  {"replicate": 2, "max_batch_size": 4, "n_tasks": 16, "launches": 4, "elapsed_s": 43.8, "worker_s": 43.66, "max_energy_diff_hartree": 5.607501805116044e-07, "max_gradient_diff_hartree_bohr": 3.5762786865234375e-07},
+  {"replicate": 3, "max_batch_size": 4, "n_tasks": 16, "launches": 4, "elapsed_s": 40.51, "worker_s": 40.36, "max_energy_diff_hartree": 5.607501805116044e-07, "max_gradient_diff_hartree_bohr": 2.682209014892578e-07},
+  {"replicate": 1, "max_batch_size": 8, "n_tasks": 16, "launches": 2, "elapsed_s": 21.11, "worker_s": 20.96, "max_energy_diff_hartree": 5.607501805116044e-07, "max_gradient_diff_hartree_bohr": 3.5762786865234375e-07},
+  {"replicate": 2, "max_batch_size": 8, "n_tasks": 16, "launches": 2, "elapsed_s": 21.16, "worker_s": 20.99, "max_energy_diff_hartree": 5.607501805116044e-07, "max_gradient_diff_hartree_bohr": 3.5762786865234375e-07},
+  {"replicate": 3, "max_batch_size": 8, "n_tasks": 16, "launches": 2, "elapsed_s": 21.36, "worker_s": 21.2, "max_energy_diff_hartree": 5.607501805116044e-07, "max_gradient_diff_hartree_bohr": 3.5762786865234375e-07},
+  {"replicate": 1, "max_batch_size": 16, "n_tasks": 16, "launches": 1, "elapsed_s": 11.65, "worker_s": 11.43, "max_energy_diff_hartree": 5.607501805116044e-07, "max_gradient_diff_hartree_bohr": 3.5762786865234375e-07},
+  {"replicate": 2, "max_batch_size": 16, "n_tasks": 16, "launches": 1, "elapsed_s": 10.72, "worker_s": 10.53, "max_energy_diff_hartree": 5.607501805116044e-07, "max_gradient_diff_hartree_bohr": 3.5762786865234375e-07},
+  {"replicate": 3, "max_batch_size": 16, "n_tasks": 16, "launches": 1, "elapsed_s": 11.2, "worker_s": 10.93, "max_energy_diff_hartree": 5.607501805116044e-07, "max_gradient_diff_hartree_bohr": 3.5762786865234375e-07}
+]
