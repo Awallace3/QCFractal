@@ -178,3 +178,32 @@ Using the ``local`` executor type is also recommended for running a compute mana
 ----
 
 .. autoclass:: qcfractalcompute.config.LocalExecutorConfig
+
+
+.. _compute-manager-batching:
+
+Running several calculations in one process
+-------------------------------------------
+By default, every task is run in its own process. For fast calculations (force fields, machine-learned potentials),
+starting that process and loading the program can take longer than the calculation itself.
+
+Setting ``max_batch_size`` on an executor allows a worker to run several singlepoint calculations in a single process::
+
+    executors:
+      local_executor:
+        type: local
+        max_batch_size: 16            # default is 1, which disables batching
+        ...
+
+- Only programs whose QCEngine harness supports it are batched. This requires a version of QCEngine with
+  ``qcengine.compute_batch`` in the environment used for computation, and a harness with ``max_batch_size`` greater than one.
+  The smaller of the two limits is used. All other tasks are run individually, as are all tasks in apptainer images.
+- A batch contains tasks for the same program and environment, and uses the cores and memory of one worker. What is shared
+  between the calculations (the process, imported modules, a loaded model, etc) is up to the harness.
+- Batches are formed from the tasks that are available. A worker never waits for a batch to fill up, and tasks are spread over
+  idle workers first.
+- A manager may claim up to three batches (rather than three tasks) per worker. Results are returned only when the whole batch
+  is finished, so choose a size for which a batch comfortably fits in the walltime of the worker. Larger batches are not
+  always faster.
+- Each record is returned separately, with its own result or error. If the process running a batch dies or its output is
+  unusable, the affected tasks are run again individually. If the worker itself is lost, all its tasks are returned as errors.

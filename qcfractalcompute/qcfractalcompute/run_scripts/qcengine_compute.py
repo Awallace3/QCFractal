@@ -1,6 +1,6 @@
 import json
+import os
 import sys
-from contextlib import redirect_stdout, redirect_stderr
 
 import qcengine
 import qcelemental.models._v1v2  # convert_v(QCEL_V1V2_SHIM_CODE) needs it; qcelemental only imports it on py314+
@@ -38,32 +38,45 @@ _qcvar_transitions = {
     "valiron-mayer function couterpoise interaction energy": "vmfc-corrected interaction energy",  # note misspelling
 }
 
+
+def _finalize(ret):
+    """Clean up the qcvars of a successful AtomicResult, and convert any result to a dictionary"""
+
+    # Hacky - handle keys in qcvars
+    if ret.success and ret.extras and "qcvars" in ret.extras:
+        # Make qcvars keys all lowercase
+        ret.extras["qcvars"] = {k.lower(): v for k, v in ret.extras["qcvars"].items()}
+
+        # Remove any from qcvars that are in properties (but with underscores)
+        prop_dict = ret.properties.model_dump()
+        to_delete = [k for k in ret.extras["qcvars"].keys() if k.replace(" ", "_") in prop_dict.keys()]
+        for k in to_delete:
+            ret.extras["qcvars"].pop(k)
+
+        # Replace any names with underscores (and other modifications)
+        ret.extras["qcvars"] = {_qcvar_transitions.get(k, k): v for k, v in ret.extras["qcvars"].items()}
+
+    # Still the one place that uses pydantic v1 models
+    return ret.convert_v(QCEL_V1V2_SHIM_CODE).model_dump(mode="json")
+
+
 if __name__ == "__main__":
     function_kwargs_file = sys.argv[1]
 
     with open(function_kwargs_file, "r") as f:
         function_kwargs = json.load(f)
 
-    # Redirect stdout/stderr to the string io objects. This can cause issues with how we return our json
-    with redirect_stdout(None), redirect_stderr(None):
+    # Programs may print to stdout, which would make our json unreadable. So send anything else to stderr
+    json_out = os.fdopen(os.dup(1), "w")
+    os.dup2(2, 1)
+
+    if "inputs" in function_kwargs:
+        ret = [_finalize(x) for x in qcengine.compute_batch(**function_kwargs, return_version=2)]
+    else:
         if "procedure" in function_kwargs:
             function_kwargs["program"] = function_kwargs.pop("procedure")
 
-        ret = qcengine.compute(**function_kwargs, return_dict=False, return_version=2)
+        ret = _finalize(qcengine.compute(**function_kwargs, return_dict=False, return_version=2))
 
-        # Hacky - handle keys in qcvars
-        if ret.success and ret.extras and "qcvars" in ret.extras:
-            # Make qcvars keys all lowercase
-            ret.extras["qcvars"] = {k.lower(): v for k, v in ret.extras["qcvars"].items()}
-
-            # Remove any from qcvars that are in properties (but with underscores)
-            prop_dict = ret.properties.model_dump()
-            to_delete = [k for k in ret.extras["qcvars"].keys() if k.replace(" ", "_") in prop_dict.keys()]
-            for k in to_delete:
-                ret.extras["qcvars"].pop(k)
-
-            # Replace any names with underscores (and other modifications)
-            ret.extras["qcvars"] = {_qcvar_transitions.get(k, k): v for k, v in ret.extras["qcvars"].items()}
-
-    # Still the one place that uses pydantic v1 models
-    print(json.dumps(ret.convert_v(QCEL_V1V2_SHIM_CODE).model_dump(mode="json")))
+    with json_out:
+        json.dump(ret, json_out)

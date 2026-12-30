@@ -81,6 +81,11 @@ class ExecutorConfig(QCFComputeConfigBase):
     qcengine_memory_per_worker: float | None = None
     """Memory in GiB made available to QCEngine tasks. Defaults to memory_per_worker."""
 
+    max_batch_size: int = Field(1, ge=1)
+    """Maximum number of singlepoint tasks to run together in one worker process. The default of 1 disables batching.
+    Larger values only affect programs whose QCEngine harness advertises support for batches.
+    """
+
     extra_executor_options: dict[str, Any] = {}
 
     environments: PackageEnvironmentSettings = Field(default_factory=PackageEnvironmentSettings)
