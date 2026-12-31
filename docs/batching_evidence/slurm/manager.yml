@@ -1,0 +1,26 @@
+# One of the three configurations. The others are the same except for the options mentioned in plot_slurm.py
+cluster: steady
+server:
+  fractal_uri: <server>
+  username: <username>
+  password: <password>
+executors:
+  orb_v100:
+    type: slurm
+    walltime: "00:30:00"
+    partition: <partition>
+    account: <account>
+    exclusive: false
+    workers_per_node: 1
+    max_nodes: 1
+    cores_per_worker: 8
+    memory_per_worker: 32
+    max_batch_size: 16
+    compute_tags: ["steady"]
+    environments:
+      use_manager_environment: false
+      conda: [<environment with qcengine and orb-models>]
+    worker_init:
+      - source <script which activates the manager's environment>
+    scheduler_options:
+      - "#SBATCH --gres=gpu:v100:1"
