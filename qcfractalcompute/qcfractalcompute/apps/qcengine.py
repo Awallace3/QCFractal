@@ -49,11 +49,23 @@ def qcengine_conda_app(
         return run_conda_subprocess(conda_env_name, cmd, executor_config.scratch_directory, {})
 
 
-def _is_final(output: Any, is_batch: bool) -> bool:
+def _batch_info(output: Dict[str, Any]) -> Dict[str, Any]:
     """
-    Whether an output from qcengine can be returned as the result of a task
+    What qcengine found out about a batch that failed
 
-    An unexpected error in a batch may be due to another task, or due to running them together
+    Newer versions of qcengine then run every task by itself, to find out which of them are responsible.
+    """
+
+    if output["success"]:
+        return {"error": (output.get("provenance") or {}).get("batch_error")}
+    return (output["error"].get("extras") or {}).get("batch") or {}
+
+
+def _is_conclusive(output: Any) -> bool:
+    """
+    Whether an output from qcengine can't be due to other tasks, or to the state of the process
+
+    Any other unexpected error in a batch may be due to another task, or due to running them together
     (for example, not enough memory).
     """
 
@@ -61,7 +73,7 @@ def _is_final(output: Any, is_batch: bool) -> bool:
         return True
 
     error_type, _ = output["error"]["error_type"], output["error"]["error_message"]  # Must exist for a failure
-    return error_type == "input_error" or not is_batch
+    return error_type == "input_error" or _batch_info(output).get("responsible") is True
 
 
 def qcengine_batch_conda_app(
@@ -88,9 +100,13 @@ def qcengine_batch_conda_app(
     all_kwargs = [decompress(x, CompressionEnum.zstd) for x in function_kwargs_compressed]
     program = all_kwargs[0]["program"]
     results: Dict[int, AppTaskResult] = {}
+    walltimes = [0.0] * len(task_ids)
 
-    def run(indices: List[int]) -> str:
-        """Runs some of the tasks, and stores all results that are final. Returns the reason for any that aren't"""
+    # For tasks without a usable result, the reason why
+    errors: Dict[int, str] = {}
+
+    def run(indices: List[int], batch_error: Optional[str] = None):
+        """Runs some of the tasks, and stores their results or errors"""
 
         function_kwargs = {
             "inputs": [all_kwargs[i]["input_data"] for i in indices],
@@ -108,10 +124,10 @@ def qcengine_batch_conda_app(
                 executor_config.max_process_idle_time,
                 function_kwargs,
             )
-            reason = "No usable result for this task in the output of the batch"
+            error = "No usable result for this task in the output of the batch"
         except Exception as e:
             outputs = [None] * len(indices)
-            reason = str(e)
+            error = str(e)
 
         # Split the cost of the batch evenly, so that the sum over tasks is the actual walltime
         walltime = (time.time() - time_0) / len(indices)
@@ -119,39 +135,50 @@ def qcengine_batch_conda_app(
         for i, output in zip(indices, outputs):
             walltimes[i] += walltime
             try:
-                if _is_final(output, is_batch=len(indices) > 1):
+                conclusive = _is_conclusive(output)
+                if conclusive or len(indices) == 1:
+                    if batch_error is not None and not output["success"]:
+                        output["error"]["error_message"] += _rerun_note(batch_error)
+
                     results[task_ids[i]] = AppTaskResult(
-                        success=output["success"], walltime=walltimes[i], result_compressed=compress_result(output)
+                        success=output["success"],
+                        walltime=walltimes[i],
+                        result_compressed=compress_result(output),
+                        batch_error=batch_error or _batch_info(output).get("error"),
                     )
                 else:
-                    reason = f"Unexpected error in the batch: {output['error']['error_message']}"
-                expected = output["success"] or output["error"]["error_type"] == "input_error"
+                    errors[i] = output["error"]["error_message"]
             except Exception:
-                expected = False
+                conclusive = False
+                errors[i] = error
 
             # Some errors affect everything that is run afterwards (like those from a GPU)
-            if not expected:
+            if not conclusive:
                 stop_warm_process()
 
-        return reason
+    def _rerun_note(batch_error: str) -> str:
+        return f"\n\nThis task was run by itself because its batch of {len(task_ids)} failed with: {batch_error}"
 
-    walltimes = [0.0] * len(task_ids)
-    batch_error = run(list(range(len(task_ids))))
+    run(list(range(len(task_ids))))
 
     for i, task_id in enumerate(task_ids):
         if task_id in results:
             continue
 
         # A batch of one has already been run by itself
-        error = run([i]) if len(task_ids) > 1 else batch_error
-        if task_id not in results:
-            failed_op = {"success": False, "error": {"error_type": "RuntimeError", "error_message": error}}
-            results[task_id] = AppTaskResult(
-                success=False, walltime=walltimes[i], result_compressed=compress_result(failed_op)
-            )
+        batch_error = errors[i] if len(task_ids) > 1 else None
+        if batch_error is not None:
+            run([i], batch_error)
 
-        if len(task_ids) > 1:
-            results[task_id].batch_error = batch_error
+        if task_id not in results:
+            message = errors[i] + (_rerun_note(batch_error) if batch_error is not None else "")
+            failed_op = {"success": False, "error": {"error_type": "RuntimeError", "error_message": message}}
+            results[task_id] = AppTaskResult(
+                success=False,
+                walltime=walltimes[i],
+                result_compressed=compress_result(failed_op),
+                batch_error=batch_error,
+            )
 
     return results
 
