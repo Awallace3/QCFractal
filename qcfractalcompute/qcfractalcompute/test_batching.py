@@ -85,8 +85,18 @@ def compute_batch(inputs, program, *, task_config, return_version, max_batch_siz
     assert return_version == 2
     record("batch", inputs, task_config=task_config, max_batch_size=max_batch_size)
     print("this should not end up in the json")
+    methods = [x["model"]["method"] for x in inputs]
+    if "blamed" in methods:
+        # Newer versions find the cause of a failed batch by themselves
+        info = {"index": 0, "size": len(inputs), "error": "failed together", "responsible": True}
+        error = {"error_type": "unknown_error", "error_message": "blamed is responsible", "extras": {"batch": info}}
+        prov = Provenance(creator="fake", version="1.0", batch_error="failed together")
+        return [
+            FailedOperation(input_data=x, error=error) if m == "blamed" else run(x).model_copy(update={"provenance": prov})
+            for x, m in zip(inputs, methods)
+        ]
     ret = [run(x) for x in inputs]
-    if len(inputs) > 1 and any(x["model"]["method"] == "e99" for x in inputs):
+    if len(inputs) > 1 and "e99" in methods:
         ret.pop()
     return ret
 """
@@ -220,9 +230,26 @@ def test_batch_app_fallback(fake_qcengine, tmp_path, bad_method, bad_success, n_
     assert [results[i].success for i in range(3)] == [True, bad_success, True]
     assert [results[i].result["return_result"] for i in (0, 2)] == [0.0, 2.0]
     assert [r.batch_error is not None for r in results.values()] == [m in rerun for m in ("e0", bad_method, "e2")]
-    assert {"crash": "error code -9", "break": "broken", "e99": "list of 3 results"}[bad_method] in results[
-        1
-    ].batch_error
+    reason = {"crash": "error code -9", "break": "broken", "e99": "list of 3 results"}[bad_method]
+    assert reason in results[1].batch_error
+
+    # A failure has its own error, and the reason why it was run a second time
+    if not bad_success:
+        assert results[1].result["error"]["error_message"].count(reason) == 2
+        assert "its batch of 3 failed with" in results[1].result["error"]["error_message"]
+
+
+def test_batch_app_isolated(fake_qcengine, tmp_path):
+    # Nothing is left to do if qcengine has already found out which task made the batch fail
+    results = _run_batch(tmp_path, ["e0", "blamed", "e2"])
+    _run_batch(tmp_path, ["e3", "e4"])
+    calls = _calls(fake_qcengine)
+    assert [c["methods"] for c in calls] == [["e0", "blamed", "e2"], ["e3", "e4"]]
+    assert len({c["pid"] for c in calls}) == 1
+
+    assert [results[i].success for i in range(3)] == [True, False, True]
+    assert results[1].result["error"]["error_message"] == "blamed is responsible"
+    assert all(r.batch_error == "failed together" for r in results.values())  # For the log of the manager
 
 
 @pytest.mark.parametrize("bad_output", [None, {}, {"success": False}, {"success": True, "stdout": "x"}])

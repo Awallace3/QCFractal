@@ -210,8 +210,10 @@ of a batch together. For example, for machine-learned potentials on a GPU::
   regular update (``update_frequency``) if a worker is about to run out of batches. A manager claims at most
   ``max_batches_per_worker`` batches per worker, including the one that is running. This is the most that can be lost or has to
   be repeated.
-- **Failures:** Each record has its own result or error. If the process dies or a calculation fails for any reason other than bad
-  input, the process is replaced, and the affected tasks of that batch are run once more, one at a time. If the worker itself is
+- **Failures:** Each record has its own result or error. If a batch fails as a whole, newer versions of QCEngine find out which of
+  its tasks are responsible, and the others still succeed. If the process dies, or a calculation fails for an unknown reason,
+  the process is replaced, and the affected tasks of that batch are run once more, one at a time. The log of the manager has a
+  warning about every batch that failed. If this is often due to memory, reduce ``max_batch_size``. If the worker itself is
   lost (for example, because its job has reached the walltime), the batch it was running is returned as errors of type
   ``ManagerLost``. The server runs these tasks again if ``auto_reset`` is enabled in its configuration.
 - **Resources:** The process has the cores and memory of one worker. It is stopped if the worker is given a different program or
