@@ -209,10 +209,11 @@ of a batch together. For example, for machine-learned potentials on a GPU::
 - **Returning results:** Each batch is returned on the first update after it has finished. The manager does not wait for the next
   regular update (``update_frequency``) if a worker is about to run out of batches. A manager claims at most
   ``max_batches_per_worker`` batches per worker, including the one that is running. This is the most that can be lost or has to
-  be repeated. Increase it if workers have to wait for the server between batches.
+  be repeated.
 - **Failures:** Each record has its own result or error. If the process dies or a calculation fails for any reason other than bad
   input, the process is replaced, and the affected tasks of that batch are run once more, one at a time. If the worker itself is
-  lost, the batches it was given are returned as errors.
+  lost (for example, because its job has reached the walltime), the batch it was running is returned as errors of type
+  ``ManagerLost``. The server runs these tasks again if ``auto_reset`` is enabled in its configuration.
 - **Resources:** The process has the cores and memory of one worker. It is stopped if the worker is given a different program or
   environment, after ``max_process_idle_time`` without tasks, and when the worker ends. Mixing programs in the same executor may
   therefore cause models to be loaded repeatedly. Jobs that a manager has submitted to a cluster are also ended after being
