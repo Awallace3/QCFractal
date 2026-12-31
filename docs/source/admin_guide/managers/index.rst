@@ -200,6 +200,14 @@ of a batch together. For example, for machine-learned potentials on a GPU::
         max_process_idle_time: 5m     # default
         ...
 
+These are options of a single executor. There is no separate kind of manager, and it is started like any other. The executor can be
+added to the configuration of an existing manager, next to executors that do not use batches, or be in the configuration of a second
+manager for the same server. The latter allows for restarting or updating it separately. Existing managers and the server do not
+have to be changed.
+
+Give this executor its own tag (``compute_tags``), and submit the calculations with that tag. Otherwise, any executor or manager that
+has the program and accepts all tags (``*``) may also claim them, and run them without batches or on a node without a GPU.
+
 - **Which tasks:** Singlepoints with a program whose QCEngine harness supports batches (``default_batch_size`` greater than one).
   This requires a version of QCEngine with ``qcengine.compute_batch`` in the environment used for computation. All other tasks are
   run individually, as are all tasks in apptainer images.
