@@ -316,13 +316,20 @@ class ComputeManager:
         ###########################################
         # Set up Parsl executors and DataFlowKernel
         ###########################################
+
+        # Parsl ends jobs on a cluster that are idle for some time, which would also end the processes that are kept for
+        # the next batch
+        idle_times = [
+            ex.max_process_idle_time for ex in self.manager_config.executors.values() if ex.max_batch_size > 1
+        ]
+
         self.parsl_config = ParslConfig(
             executors=[],
             initialize_logging=False,
             run_dir=self.manager_config.parsl_run_dir,
             usage_tracking=self.manager_config.parsl_usage_tracking,
             strategy=self.manager_config.parsl_strategy,
-            max_idletime=self.manager_config.parsl_max_idletime,
+            max_idletime=max([self.manager_config.parsl_max_idletime, *idle_times]),
         )
         self.dflow_kernel = DataFlowKernel(self.parsl_config)
         self._manual_updates = manual_updates
@@ -847,7 +854,8 @@ class ComputeManager:
                 # How many slots do we have?
                 # TODO - intelligently figure out the number tasks to claim over the number of slots
                 # Each slot is for a single task or a single batch of tasks
-                open_slots = (3 * self._get_max_workers(executor)) - active_workers[executor_label]
+                max_slots = executor_config.max_batches_per_worker * self._get_max_workers(executor)
+                open_slots = max_slots - active_workers[executor_label]
 
                 self.logger.info(
                     f"Executor {executor_label} has {active_tasks[executor_label]} active tasks and {open_slots} open slots"

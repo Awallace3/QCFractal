@@ -196,6 +196,8 @@ of a batch together. For example, for machine-learned potentials on a GPU::
         type: slurm
         workers_per_node: 1           # each worker loads its own model, so use one per GPU
         max_batch_size: 16            # default is 1, which disables all of this
+        max_batches_per_worker: 3     # default
+        max_process_idle_time: 5m     # default
         ...
 
 - **Which tasks:** Singlepoints with a program whose QCEngine harness supports batches (``default_batch_size`` greater than one).
@@ -205,11 +207,14 @@ of a batch together. For example, for machine-learned potentials on a GPU::
   need more memory, put more tasks at risk if something goes wrong, and may affect the precision of the results (see the
   documentation of the harness). A worker never waits for a batch to fill up.
 - **Returning results:** Each batch is returned on the first update after it has finished. The manager does not wait for the next
-  regular update (``update_frequency``) if a worker is about to run out of batches. A manager claims at most three batches
-  per worker, and that is the most that can be lost or has to be repeated.
+  regular update (``update_frequency``) if a worker is about to run out of batches. A manager claims at most
+  ``max_batches_per_worker`` batches per worker, including the one that is running. This is the most that can be lost or has to
+  be repeated. Increase it if workers have to wait for the server between batches.
 - **Failures:** Each record has its own result or error. If the process dies or a calculation fails for any reason other than bad
   input, the process is replaced, and the affected tasks of that batch are run once more, one at a time. If the worker itself is
   lost, the batches it was given are returned as errors.
 - **Resources:** The process has the cores and memory of one worker. It is stopped if the worker is given a different program or
-  environment, after five minutes without tasks, and when the worker ends. Mixing programs in the same executor may therefore
-  cause models to be loaded repeatedly.
+  environment, after ``max_process_idle_time`` without tasks, and when the worker ends. Mixing programs in the same executor may
+  therefore cause models to be loaded repeatedly. Jobs that a manager has submitted to a cluster are also ended after being
+  idle, but never before ``max_process_idle_time`` (or ``parsl_max_idletime``, if that is longer) has passed. While waiting, they hold their
+  nodes and GPUs, which may be charged for.
