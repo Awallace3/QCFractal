@@ -214,6 +214,8 @@ has the program and accepts all tags (``*``) may also claim them, and run them w
 - **Batch size:** This may be larger than the default of the harness. Start with 16. Larger batches can be faster on a GPU, but
   need more memory, put more tasks at risk if something goes wrong, and may affect the precision of the results (see the
   documentation of the harness). A worker never waits for a batch to fill up.
+- **Workers per GPU:** Start with one. For small molecules, most of the time is spent on preparing inputs and results rather than on
+  the GPU. Two workers can then share a GPU, if it has enough memory for two copies of the model and the server can keep up.
 - **Returning results:** Each batch is returned on the first update after it has finished. The manager does not wait for the next
   regular update (``update_frequency``) if a worker is about to run out of batches. A manager claims at most
   ``max_batches_per_worker`` batches per worker, including the one that is running. New batches are claimed just before the finished
