@@ -101,7 +101,13 @@ def qcengine_batch_conda_app(
 
         time_0 = time.time()
         try:
-            outputs = run_warm(conda_env_name, program, executor_config.scratch_directory, function_kwargs)
+            outputs = run_warm(
+                conda_env_name,
+                program,
+                executor_config.scratch_directory,
+                executor_config.max_process_idle_time,
+                function_kwargs,
+            )
             reason = "No usable result for this task in the output of the batch"
         except Exception as e:
             outputs = [None] * len(indices)

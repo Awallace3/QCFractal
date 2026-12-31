@@ -10,8 +10,8 @@ from typing import Any, Dict, List, Optional
 
 from qcfractalcompute.run_scripts import get_script_path
 
-# A process without anything to do gives back its memory (and GPU) after this many seconds
-IDLE_TIMEOUT = 300
+# A process waits this much longer (in seconds) than we do, so that it doesn't end just when it is needed
+IDLE_MARGIN = 10
 
 # The process of the current parsl worker, which is either a thread or a process of its own
 _worker = threading.local()
@@ -22,14 +22,14 @@ class WarmProcess:
     A process that runs batches of tasks one after another, so that whatever the harness caches stays loaded
     """
 
-    def __init__(self, conda_env_name: Optional[str], program: str, cwd: Optional[str]):
+    def __init__(self, conda_env_name: Optional[str], program: str, cwd: Optional[str], max_idle_time: float):
         from .helpers import conda_popen_args  # Avoids a circular import
 
         self.key = (conda_env_name, program)
         self.last_used = time.monotonic()
 
-        # The process waits a bit longer than we do, so it doesn't end just when it is needed
-        cmd = ["python3", get_script_path("qcengine_compute.py"), "--serve", str(IDLE_TIMEOUT + 60)]
+        # Without anything to do, the process ends by itself. This gives back its memory (and GPU)
+        cmd = ["python3", get_script_path("qcengine_compute.py"), "--serve", str(max_idle_time + IDLE_MARGIN)]
         self.stderr = tempfile.TemporaryFile("w+", errors="replace")
         self.proc = subprocess.Popen(
             **conda_popen_args(conda_env_name, cmd, cwd, {}, live=True),
@@ -104,7 +104,11 @@ def stop_warm_process():
 
 
 def run_warm(
-    conda_env_name: Optional[str], program: str, cwd: Optional[str], function_kwargs: Dict[str, Any]
+    conda_env_name: Optional[str],
+    program: str,
+    cwd: Optional[str],
+    max_idle_time: float,
+    function_kwargs: Dict[str, Any],
 ) -> List[Any]:
     """
     Run a batch in the process of this worker, starting a process if needed
@@ -113,13 +117,13 @@ def run_warm(
     process = getattr(_worker, "process", None)
 
     if process is not None:
-        is_idle = time.monotonic() - process.last_used > IDLE_TIMEOUT
+        is_idle = time.monotonic() - process.last_used > max_idle_time
         if is_idle or process.key != (conda_env_name, program):
             stop_warm_process()
             process = None
 
     if process is None:
-        process = _worker.process = WarmProcess(conda_env_name, program, cwd)
+        process = _worker.process = WarmProcess(conda_env_name, program, cwd, max_idle_time)
 
     try:
         return process.run(function_kwargs)

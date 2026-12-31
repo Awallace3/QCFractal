@@ -17,7 +17,7 @@ from qcfractalcompute.apps import app_manager, warm
 from qcfractalcompute.apps.app_manager import AppManager, BatchGroup
 from qcfractalcompute.apps.qcengine import qcengine_batch_conda_app, qcengine_conda_app
 from qcfractalcompute.compute_manager import ComputeManager
-from qcfractalcompute.config import FractalComputeConfig
+from qcfractalcompute.config import FractalComputeConfig, read_configuration
 from qcportal.compression import CompressionEnum, compress
 from qcportal.record_models import PriorityEnum, RecordStatusEnum, RecordTask
 
@@ -127,15 +127,46 @@ def _task(task_id, method, program="native", function="qcengine.compute"):
     )
 
 
-def _run_batch(tmp_path, methods, program="native"):
+def _run_batch(tmp_path, methods, program="native", **executor):
     tasks = [_task(i, m, program) for i, m in enumerate(methods)]
     return qcengine_batch_conda_app(
         [t.id for t in tasks],
         [t.record_id for t in tasks],
         [t.function_kwargs_compressed for t in tasks],
-        executor_config=_config(tmp_path).executors["local"],
+        executor_config=_config(tmp_path, **executor).executors["local"],
         conda_env_name=None,
     )
+
+
+def test_batch_config(tmp_path):
+    config_path = tmp_path / "config.yaml"
+
+    def read(options):
+        config_path.write_text(f"""
+            cluster: testing
+            server: {{fractal_uri: "http://localhost"}}
+            executors:
+              gpu:
+                type: slurm
+                walltime: "01:00:00"
+                workers_per_node: 1
+                max_nodes: 1
+                cores_per_worker: 1
+                memory_per_worker: 1
+                compute_tags: ["*"]
+                {options}
+        """)
+        ex = read_configuration([str(config_path)]).executors["gpu"]
+        return ex.max_batch_size, ex.max_batches_per_worker, ex.max_process_idle_time
+
+    assert read("") == (1, 3, 300)
+    assert read("max_batch_size: 16\n" + " " * 16 + "max_batches_per_worker: 2") == (16, 2, 300)
+    assert read("max_process_idle_time: 10m") == (1, 3, 600)
+    assert read("max_process_idle_time: 0") == (1, 3, 0)
+
+    for bad in ("max_batches_per_worker: 0", "max_process_idle_time: -1"):
+        with pytest.raises(ValueError, match="greater than or equal"):
+            read(bad)
 
 
 def test_batch_app_mixed(fake_qcengine, tmp_path):
@@ -215,18 +246,21 @@ def test_warm_process(fake_qcengine, tmp_path, monkeypatch):
 
     _run_batch(tmp_path, ["e7"])
 
-    warm._worker.process.last_used -= warm.IDLE_TIMEOUT + 1
+    warm._worker.process.last_used -= 301
     _run_batch(tmp_path, ["e8"])
 
+    warm._worker.process.last_used -= 301
+    _run_batch(tmp_path, ["e9"], max_process_idle_time="10m")
+
     pids = [c["pid"] for c in _calls(fake_qcengine)]
-    assert [pids.index(pid) for pid in pids] == [0, 0, 0, 3, 4, 5, 6]
+    assert [pids.index(pid) for pid in pids] == [0, 0, 0, 3, 4, 5, 6, 6]
 
 
 def test_warm_process_ends(fake_qcengine, tmp_path, monkeypatch):
     processes = []
 
-    def run():
-        _run_batch(tmp_path, ["e0"])
+    def run(**executor):
+        _run_batch(tmp_path, ["e0"], **executor)
         processes.append(warm._worker.process.proc)
 
     # With the worker (in this case, a thread)
@@ -236,8 +270,8 @@ def test_warm_process_ends(fake_qcengine, tmp_path, monkeypatch):
     assert processes[0].wait(timeout=10) == 0
 
     # After having nothing to do
-    monkeypatch.setattr(warm, "IDLE_TIMEOUT", -59.5)
-    run()
+    monkeypatch.setattr(warm, "IDLE_MARGIN", 0.5)
+    run(max_process_idle_time=0)
     assert processes[1].wait(timeout=10) == 0
 
 
@@ -328,7 +362,10 @@ def test_batch_worker_lost(tmp_path):
     assert manager._task_futures == {"local": {}}
 
 
-def test_manager_batch_full(snowflake: QCATestingSnowflake, fake_qcengine, tmp_path):
+@pytest.mark.parametrize("max_batches, idle_time, parsl_idle_time", [(3, 300, 300), (1, 20, 120)])
+def test_manager_batch_full(
+    snowflake: QCATestingSnowflake, fake_qcengine, tmp_path, max_batches, idle_time, parsl_idle_time
+):
     client = snowflake.client()
 
     # Different molecules, so that each has its own record
@@ -340,7 +377,8 @@ def test_manager_batch_full(snowflake: QCATestingSnowflake, fake_qcengine, tmp_p
     record_ids = [add("native", m, i) for i, m in enumerate(methods)]
     plain_ids = [add("plain", "e1", i) for i in range(3)]
 
-    compute = ComputeManager(_config(tmp_path, uri=snowflake.get_uri(), max_batch_size=4))
+    limits = {"max_batch_size": 4, "max_batches_per_worker": max_batches, "max_process_idle_time": idle_time}
+    compute = ComputeManager(_config(tmp_path, uri=snowflake.get_uri(), **limits))
     compute_thread = threading.Thread(target=compute.start, kwargs={"manual_updates": True}, daemon=True)
     compute_thread.start()
     max_claimed = 0
@@ -351,8 +389,11 @@ def test_manager_batch_full(snowflake: QCATestingSnowflake, fake_qcengine, tmp_p
             if compute.dflow_kernel is not None and "local" in compute.dflow_kernel.executors:
                 compute.update(new_tasks=True)
                 max_claimed = max(max_claimed, compute.n_total_active_tasks)
-                assert compute.n_active_workers["local"] <= 3
+                assert compute.n_active_workers["local"] <= max_batches
             time.sleep(0.1)
+
+        # Jobs on a cluster are not ended before the processes in them
+        assert compute.parsl_config.max_idletime == parsl_idle_time
     finally:
         compute.stop()
         compute_thread.join()
@@ -371,10 +412,10 @@ def test_manager_batch_full(snowflake: QCATestingSnowflake, fake_qcengine, tmp_p
     assert compute.statistics.total_failed_tasks == 2
     assert compute.statistics.total_rejected_tasks == 0
 
-    # At most 3 full batches claimed for the only worker
+    # Limited number of full batches claimed for the only worker
     calls = _calls(fake_qcengine)
     batches = [c["methods"] for c in calls if c["kind"] == "batch" and len(c["methods"]) > 1]
-    assert 3 < max_claimed <= 12
+    assert 3 < max_claimed <= 4 * max_batches
     assert all(len(b) <= 4 for b in batches)
 
     # Only tasks in the same batch as the crash were run a second time
