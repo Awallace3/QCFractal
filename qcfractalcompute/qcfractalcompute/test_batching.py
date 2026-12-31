@@ -4,20 +4,23 @@ import json
 import logging
 import threading
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import Future
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
 import pytest
 from parsl.executors.high_throughput.interchange import ManagerLost
+from requests.exceptions import ConnectionError
 
 from qcfractalcompute.apps import app_manager, warm
 from qcfractalcompute.apps.app_manager import AppManager, BatchGroup
+from qcfractalcompute.apps.models import AppTaskResult
 from qcfractalcompute.apps.qcengine import qcengine_batch_conda_app, qcengine_conda_app
-from qcfractalcompute.compute_manager import ComputeManager
+from qcfractalcompute.compute_manager import ComputeManager, ManagerStatistics
 from qcfractalcompute.config import FractalComputeConfig, read_configuration
 from qcportal.compression import CompressionEnum, compress
+from qcportal.metadata_models import TaskReturnMetadata
 from qcportal.molecules import Molecule
 from qcportal.record_models import PriorityEnum, RecordStatusEnum, RecordTask
 
@@ -397,6 +400,54 @@ def test_batch_worker_lost(tmp_path):
     assert set(results) == {1, 2}
     assert all(r.result["error"]["error_type"] == "ManagerLost" for r in results.values())
     assert manager._task_futures == {"local": {}}
+
+
+def test_manager_claims_first(tmp_path, monkeypatch):
+    # Workers get new tasks before the manager spends time on returning results
+    manager = object.__new__(ComputeManager)
+    manager.logger = logging.getLogger("test")
+    manager.manager_config = _config(tmp_path)
+    manager.statistics = ManagerStatistics()
+    manager._record_id_map = {1: 1001}
+    manager._task_futures = {"local": {}}
+    manager._deferred_tasks = defaultdict(dict)
+    manager._is_stopping = False
+
+    calls = []
+    server_up = True
+
+    def return_finished(results):
+        calls.append("return")
+        if not server_up:
+            raise ConnectionError()
+        return TaskReturnMetadata(accepted_ids=list(results))
+
+    result = AppTaskResult(success=True, walltime=1.0, result_compressed=b"")
+    monkeypatch.setattr(manager, "_acquire_complete_tasks", lambda: {"local": {1: result}})
+    monkeypatch.setattr(manager, "_claim_new_tasks", lambda: calls.append("claim"))
+    monkeypatch.setattr(manager, "_return_finished", return_finished)
+
+    manager._update(new_tasks=True)
+    assert calls == ["claim", "return"]
+    assert manager.n_deferred_tasks == 0
+
+    calls.clear()
+    manager._update(new_tasks=False)
+    assert calls == ["return"]
+
+    # Doesn't collect more and more tasks if the results can't be returned
+    server_up = False
+    manager._update(new_tasks=True)
+    assert manager.n_deferred_tasks == 1
+    calls.clear()
+    manager._update(new_tasks=True)
+    assert "claim" not in calls
+
+    server_up = True
+    calls.clear()
+    manager._update(new_tasks=True)
+    assert calls == ["return", "return", "claim", "return"]  # Those from the previous two updates first
+    assert manager.n_deferred_tasks == 0
 
 
 @pytest.mark.parametrize("max_batches, idle_time, parsl_idle_time", [(3, 300, 300), (1, 20, 120)])

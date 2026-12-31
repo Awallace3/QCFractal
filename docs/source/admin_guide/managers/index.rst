@@ -216,8 +216,8 @@ has the program and accepts all tags (``*``) may also claim them, and run them w
   documentation of the harness). A worker never waits for a batch to fill up.
 - **Returning results:** Each batch is returned on the first update after it has finished. The manager does not wait for the next
   regular update (``update_frequency``) if a worker is about to run out of batches. A manager claims at most
-  ``max_batches_per_worker`` batches per worker, including the one that is running. This is the most that can be lost or has to
-  be repeated.
+  ``max_batches_per_worker`` batches per worker, including the one that is running. New batches are claimed just before the finished
+  ones are returned, so that workers do not have to wait. At most twice this number can therefore be lost or have to be repeated.
 - **Failures:** Each record has its own result or error. If a batch fails as a whole, newer versions of QCEngine find out which of
   its tasks are responsible, and the others still succeed. If the process dies, or a calculation fails for an unknown reason,
   the process is replaced, and the affected tasks of that batch are run once more, one at a time. The log of the manager has a

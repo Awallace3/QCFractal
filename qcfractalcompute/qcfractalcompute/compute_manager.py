@@ -39,7 +39,7 @@ if TYPE_CHECKING:
 
 
 # Time (in seconds) between a worker running out of batches and updating
-EARLY_UPDATE_DELAY = 0.1
+EARLY_UPDATE_DELAY = 0.02
 
 
 def _is_manager_inactive_error(ex: BaseException) -> bool:
@@ -719,13 +719,58 @@ class ComputeManager:
         self._deferred_tasks = new_deferred_tasks
         return ret
 
+    def _claim_new_tasks(self) -> None:
+        """
+        Claims tasks for all executors that have room for more, and submits them
+        """
+
+        # What do we have for each executor?
+        active_tasks = self.n_active_tasks
+        active_workers = self.n_active_workers
+
+        for executor_label, executor_config in self.manager_config.executors.items():
+            executor = self.dflow_kernel.executors[executor_label]
+
+            # How many slots do we have?
+            # TODO - intelligently figure out the number tasks to claim over the number of slots
+            # Each slot is for a single task or a single batch of tasks
+            max_slots = executor_config.max_batches_per_worker * self._get_max_workers(executor)
+            open_slots = max_slots - active_workers[executor_label]
+
+            self.logger.info(
+                f"Executor {executor_label} has {active_tasks[executor_label]} active tasks and {open_slots} open slots"
+            )
+
+            if open_slots > 0:
+                try:
+                    executor_programs = self.executor_programs[executor_label]
+                    new_task_info = self.client.claim(executor_programs, executor_config.compute_tags, open_slots)
+                except Exception as ex:
+                    self._handle_server_error(ex)
+                    self.logger.warning(f"Acquisition of new tasks failed: {str(ex).strip()}")
+                    return
+
+                # If we got less than we asked for, there is nothing left to claim
+                claim_limit = self.client.server_info["api_limits"]["manager_tasks_claim"]
+                if len(new_task_info) >= min(open_slots, claim_limit):
+                    new_task_info.extend(self._claim_for_batches(executor_label, new_task_info))
+
+                self.logger.info("Acquired {} new tasks.".format(len(new_task_info)))
+
+                # Add new tasks to queue
+                self.preprocess_new_tasks(new_task_info)
+                self._submit_tasks(executor_label, new_task_info)
+
     def _update(self, new_tasks) -> None:
         # First, try pushing back any stale results
         deferred_return_info = self._update_deferred_tasks()
 
         results = self._acquire_complete_tasks()
 
-        server_up = True
+        # Claim before returning results, which can take a while. Otherwise, workers may run out of tasks. If results
+        # could not be returned before, the server may have problems. Then don't claim more until that is resolved
+        if new_tasks and not self._deferred_tasks and not self._is_stopping:
+            self._claim_new_tasks()
 
         # Stores rows of the status table printed at the end
         # Columns: task_id, status, reason
@@ -772,7 +817,6 @@ class ComputeManager:
                     self._deferred_tasks[0].update(executor_results)
 
                     status_rows.extend([(task_id, "deferred", "") for task_id in executor_results.keys()])
-                    server_up = False
 
                 for task_id, app_result in executor_results.items():
                     walltime_seconds = app_result.walltime
@@ -842,44 +886,6 @@ class ComputeManager:
         self.logger.info(task_stats_str)
         self.logger.info(worker_stats_str)
         self.statistics.last_update_time = time.time()
-
-        if new_tasks and server_up and not self._is_stopping:
-            # What do we have for each executor?
-            active_tasks = self.n_active_tasks
-            active_workers = self.n_active_workers
-
-            for executor_label, executor_config in self.manager_config.executors.items():
-                executor = self.dflow_kernel.executors[executor_label]
-
-                # How many slots do we have?
-                # TODO - intelligently figure out the number tasks to claim over the number of slots
-                # Each slot is for a single task or a single batch of tasks
-                max_slots = executor_config.max_batches_per_worker * self._get_max_workers(executor)
-                open_slots = max_slots - active_workers[executor_label]
-
-                self.logger.info(
-                    f"Executor {executor_label} has {active_tasks[executor_label]} active tasks and {open_slots} open slots"
-                )
-
-                if open_slots > 0:
-                    try:
-                        executor_programs = self.executor_programs[executor_label]
-                        new_task_info = self.client.claim(executor_programs, executor_config.compute_tags, open_slots)
-                    except Exception as ex:
-                        self._handle_server_error(ex)
-                        self.logger.warning(f"Acquisition of new tasks failed: {str(ex).strip()}")
-                        return
-
-                    # If we got less than we asked for, there is nothing left to claim
-                    claim_limit = self.client.server_info["api_limits"]["manager_tasks_claim"]
-                    if len(new_task_info) >= min(open_slots, claim_limit):
-                        new_task_info.extend(self._claim_for_batches(executor_label, new_task_info))
-
-                    self.logger.info("Acquired {} new tasks.".format(len(new_task_info)))
-
-                    # Add new tasks to queue
-                    self.preprocess_new_tasks(new_task_info)
-                    self._submit_tasks(executor_label, new_task_info)
 
     def update(self, new_tasks) -> None:
         """Examines the queue for completed tasks and adds successful completions to the database
