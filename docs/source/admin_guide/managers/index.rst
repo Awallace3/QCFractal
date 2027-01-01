@@ -211,6 +211,7 @@ has the program and accepts all tags (``*``) may also claim them, and run them w
   regular update (``update_frequency``) if a worker is about to run out of batches. A manager claims at most
   ``max_batches_per_worker`` batches per worker, including the one that is running. New batches are claimed just before the finished
   ones are returned, so that workers do not have to wait. At most twice this number can therefore be lost or have to be repeated.
+- **Server:** With small molecules or several GPUs, the server can become the bottleneck. See :ref:`server_many_fast_calculations`.
 - **Failures:** Each record has its own result or error. If a batch fails as a whole, newer versions of QCEngine find out which of
   its tasks are responsible, and the others still succeed. If the process dies, or a calculation fails for an unknown reason,
   the process is replaced, and the affected tasks of that batch are run once more, one at a time. The log of the manager has a
