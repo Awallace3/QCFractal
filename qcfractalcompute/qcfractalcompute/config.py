@@ -96,7 +96,18 @@ class ExecutorConfig(QCFComputeConfigBase):
     max_process_idle_time: int = Field(300, ge=0)
     """Time that a process which runs batches is kept (with whatever it has loaded) without having anything to do. Jobs
     submitted to a cluster are also kept for at least this long. Either in seconds, or a string like 10m or 1h30m. Only
-    used if max_batch_size is larger than 1.
+    used if max_batch_size is larger than 1, or with in_process_programs.
+    """
+
+    in_process_programs: list[str] = []
+    """Programs that stay loaded in a process which runs one singlepoint after another, instead of being started for
+    every calculation. Works with any max_batch_size, including 1. The program must support this in QCEngine (for
+    example, psi4). All other programs are not affected.
+    """
+
+    max_process_tasks: int | None = Field(None, ge=1)
+    """Maximum number of tasks to run in a process that stays alive between batches. It is then replaced, which gives
+    back any memory that the program has leaked. The default is no limit. Must not be smaller than max_batch_size.
     """
 
     extra_executor_options: dict[str, Any] = {}
@@ -107,6 +118,22 @@ class ExecutorConfig(QCFComputeConfigBase):
     @classmethod
     def _convert_durations(cls, v):
         return duration_to_seconds(v)
+
+    @field_validator("in_process_programs")
+    @classmethod
+    def _lowercase_programs(cls, v):
+        return [x.lower() for x in v]
+
+    @model_validator(mode="after")
+    def _check_process_tasks(self):
+        if self.max_process_tasks is not None and self.max_process_tasks < self.max_batch_size:
+            raise ValueError("max_process_tasks must not be smaller than max_batch_size")
+        return self
+
+    @property
+    def keeps_processes(self) -> bool:
+        """Whether some tasks are run in processes that stay alive between batches"""
+        return self.max_batch_size > 1 or len(self.in_process_programs) > 0
 
 
 class CustomExecutorConfig(ExecutorConfig):

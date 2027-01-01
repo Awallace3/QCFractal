@@ -66,9 +66,9 @@ class BatchGroup(NamedTuple):
 
 
 @lru_cache()
-def discover_batch_programs_conda(conda_env_name: Optional[str]) -> List[str]:
+def discover_batch_programs_conda(conda_env_name: Optional[str]) -> Dict[str, List[str]]:
     """
-    Obtain the programs in an environment that support batches
+    Obtain the programs in an environment that support batches, and those that can stay loaded in a process
     """
 
     cmd = ["python3", get_script_path("qcengine_batch_programs.py")]
@@ -128,12 +128,23 @@ class AppManager:
 
             # Batching is opt-in, so don't look for support unless requested
             # Not available for apptainer - those tasks always run individually
-            if executor_config.max_batch_size > 1:
+            if executor_config.keeps_processes:
+                missing = set(executor_config.in_process_programs)
                 for conda_env in ([None] if use_current_env else []) + list(conda_envs):
-                    programs = discover_batch_programs_conda(conda_env)
+                    supported = discover_batch_programs_conda(conda_env)
+                    in_process = [x for x in executor_config.in_process_programs if x in supported["in_process"]]
+                    missing -= set(in_process)
+                    programs = in_process + (supported["batch"] if executor_config.max_batch_size > 1 else [])
                     app_function = discover_programs_conda(conda_env)["qcengine.compute"]["app_function"]
                     batch_app_function = partial(qcengine_batch_conda_app, conda_env_name=conda_env)
                     self._batch_apps[executor_label][app_function] = (batch_app_function, programs)
+
+                # Otherwise, these would run as usual, and nobody would notice that they are slow
+                if missing:
+                    raise RuntimeError(
+                        f"Executor {executor_label} has in_process_programs {sorted(missing)}, but none of its conda "
+                        "environments has them together with a version of QCEngine that can keep them loaded"
+                    )
 
             # Check the current environment
             if use_current_env:

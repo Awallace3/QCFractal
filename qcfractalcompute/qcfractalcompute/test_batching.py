@@ -39,7 +39,7 @@ from qcelemental.models.v2 import AtomicResult, FailedOperation, Provenance
 __version__ = "0.1"
 here = os.path.dirname(__file__)
 broken = False
-default_sizes = {"native": 2, "plain": 1}
+default_sizes = {"native": 2, "plain": 1, "slow_start": 1}
 
 def list_available_programs():
     return list(default_sizes)
@@ -48,7 +48,8 @@ def list_available_procedures():
     return []
 
 def get_program(name):
-    return SimpleNamespace(get_version=lambda: "1.0", default_batch_size=default_sizes[name])
+    return SimpleNamespace(get_version=lambda: "1.0", default_batch_size=default_sizes[name],
+                           supports_in_process=name == "slow_start")
 
 def record(kind, inputs, **kwargs):
     with open(os.path.join(here, "calls.jsonl"), "a") as f:
@@ -63,6 +64,9 @@ def run(inp):
         os.kill(os.getpid(), signal.SIGKILL)
     if method == "fail":
         return FailedOperation(input_data=inp, error={"error_type": "input_error", "error_message": "bad input"})
+    if method == "diverge":
+        error = {"error_type": "convergence_error", "error_message": "no convergence"}
+        return FailedOperation(input_data=inp, error=error)
     if method == "break" or broken:
         # Like an error on a GPU, which causes everything afterwards to fail
         broken = True
@@ -180,6 +184,8 @@ def test_batch_config(tmp_path):
                 {options}
         """)
         ex = read_configuration([str(config_path)]).executors["gpu"]
+        assert (ex.in_process_programs, ex.max_process_tasks) == ([], None)
+        assert ex.keeps_processes == (ex.max_batch_size > 1)
         return ex.max_batch_size, ex.max_batches_per_worker, ex.max_process_idle_time
 
     assert read("") == (1, 3, 300)
@@ -190,6 +196,19 @@ def test_batch_config(tmp_path):
     for bad in ("max_batches_per_worker: 0", "max_process_idle_time: -1"):
         with pytest.raises(ValueError, match="greater than or equal"):
             read(bad)
+
+
+def test_in_process_config(tmp_path):
+    def read(**executor):
+        return _config(tmp_path, **executor).executors["local"]
+
+    ex = read(max_batch_size=1, in_process_programs=["Psi4"], max_process_tasks=1)
+    assert ex.in_process_programs == ["psi4"] and ex.keeps_processes
+
+    with pytest.raises(ValueError, match="greater than or equal"):
+        read(max_batch_size=1, max_process_tasks=0)
+    with pytest.raises(ValueError, match="smaller than max_batch_size"):
+        read(max_batch_size=4, max_process_tasks=3)
 
 
 def test_batch_app_mixed(fake_qcengine, tmp_path):
@@ -240,6 +259,37 @@ def test_batch_app_fallback(fake_qcengine, tmp_path, bad_method, bad_success, n_
     if not bad_success:
         assert results[1].result["error"]["error_message"].count(reason) == 2
         assert "its batch of 3 failed with" in results[1].result["error"]["error_message"]
+
+
+def test_batch_app_diverged(fake_qcengine, tmp_path):
+    # Running this again can't help, and the process is still good
+    results = _run_batch(tmp_path, ["e0", "diverge", "e2"])
+    _run_batch(tmp_path, ["diverge"])
+    _run_batch(tmp_path, ["e3"])
+    calls = _calls(fake_qcengine)
+    assert [c["methods"] for c in calls] == [["e0", "diverge", "e2"], ["diverge"], ["e3"]]
+    assert len({c["pid"] for c in calls}) == 1
+    assert [results[i].success for i in range(3)] == [True, False, True]
+    assert results[1].result["error"]["error_type"] == "convergence_error"
+    assert results[1].result["error"]["error_message"] == "no convergence"
+
+
+def test_in_process_app(fake_qcengine, tmp_path):
+    # Only the programs that are named are told to stay in the process
+    limits = {"in_process_programs": ["slow_start"], "max_batch_size": 1}
+    for program in ("slow_start", "native"):
+        assert _run_batch(tmp_path, ["e0"], program, **limits)[0].success
+    first, second = [c["task_config"] for c in _calls(fake_qcengine)]
+    assert first == {"ncores": 3, "memory": 5.0, "scratch_directory": None, "in_process": True}
+    assert "in_process" not in second
+
+
+def test_max_process_tasks(fake_qcengine, tmp_path):
+    for methods in (["e0", "e1"], ["e2", "e3"], ["e4"], ["e5", "e6", "e7", "e8"], ["e9"]):
+        results = _run_batch(tmp_path, methods, max_batch_size=4, max_process_tasks=4)
+        assert [r.result["return_result"] for r in results.values()] == [float(m[1:]) for m in methods]
+    pids = [c["pid"] for c in _calls(fake_qcengine)]
+    assert [pids.index(pid) for pid in pids] == [0, 0, 2, 3, 4]
 
 
 def test_batch_app_isolated(fake_qcengine, tmp_path):
@@ -327,6 +377,22 @@ def test_batch_groups(fake_qcengine, tmp_path):
     assert AppManager(_config(tmp_path, max_batch_size=1)).get_batch_group("local", _task(1, "e1")) is None
 
 
+def test_batch_groups_in_process(fake_qcengine, tmp_path):
+    # Doesn't depend on the batch size, and doesn't change what happens to other programs
+    for size, has_native in ((1, False), (3, True)):
+        apps = AppManager(_config(tmp_path, max_batch_size=size, in_process_programs=["slow_start"]))
+        assert apps.get_batch_group("local", _task(1, "e1", "slow_start")).program == "slow_start"
+        assert apps.get_batch_group("local", _task(1, "e1", "slow_start", "qcengine.compute_procedure")) is None
+        assert apps.get_batch_group("local", _task(1, "e1", "plain")) is None
+        assert (apps.get_batch_group("local", _task(1, "e1", "native")) is not None) == has_native
+
+    # Having support for it is not enough
+    assert AppManager(_config(tmp_path)).get_batch_group("local", _task(1, "e1", "slow_start")) is None
+
+    with pytest.raises(RuntimeError, match="'native'.*none of its conda environments"):
+        AppManager(_config(tmp_path, in_process_programs=["slow_start", "native"]))
+
+
 def test_batch_groups_old_qcengine(fake_qcengine, tmp_path):
     with open(fake_qcengine / "__init__.py", "a") as f:
         f.write("\ndel compute_batch\n")
@@ -344,7 +410,8 @@ def test_batch_groups_separate_environments(tmp_path, monkeypatch):
 
     cache = {env: programs(env) for env in ("env_a", "env_b")}
     monkeypatch.setattr(app_manager, "discover_programs_conda", cache.__getitem__)
-    monkeypatch.setattr(app_manager, "discover_batch_programs_conda", {"env_a": ["env_a"], "env_b": []}.__getitem__)
+    supported = {"env_a": {"batch": ["env_a"], "in_process": []}, "env_b": {"batch": [], "in_process": []}}
+    monkeypatch.setattr(app_manager, "discover_batch_programs_conda", supported.__getitem__)
 
     apps = AppManager(_config(tmp_path, environments={"use_manager_environment": False, "conda": ["env_a", "env_b"]}))
     assert apps.get_batch_group("local", _task(1, "e1", "env_a")).app_function.keywords == {"conda_env_name": "env_a"}
@@ -564,3 +631,41 @@ def test_manager_warm(snowflake: QCATestingSnowflake, fake_qcengine, tmp_path):
     assert sum(n for _, n in returned) == 58
     assert max(n for _, n in returned) <= 12
     assert sum(n for t, n in returned if t < crashed["time"]) >= 36
+
+
+def test_manager_in_process(snowflake: QCATestingSnowflake, fake_qcengine, tmp_path):
+    # One process for everything, with each task still returned by itself
+    client = snowflake.client()
+    methods = [f"e{i}" for i in range(12)]
+    methods[5] = "diverge"
+    molecule = Molecule(symbols=["He"], geometry=[0.0, 0.0, 0.0])
+
+    def add(program, method):
+        return client.add_singlepoints(molecule, program, "energy", method, None)[1][0]
+
+    record_ids = [add("slow_start", m) for m in methods]
+    plain_id = add("plain", "e1")
+
+    limits = {"max_batch_size": 1, "in_process_programs": ["slow_start"], "max_process_tasks": 8}
+    compute = ComputeManager(_config(tmp_path, uri=snowflake.get_uri(), **limits))
+    compute_thread = threading.Thread(target=compute.start, daemon=True)
+    compute_thread.start()
+    try:
+        time_limit = time.time() + 25  # Less than the time between updates
+        while compute.statistics.total_finished_tasks < 13 and time.time() < time_limit:
+            time.sleep(0.1)
+    finally:
+        compute.stop()
+        compute_thread.join()
+
+    for method, record in zip(methods, client.get_records(record_ids)):
+        if method == "diverge":
+            assert record.status == RecordStatusEnum.error
+            assert record.error["error_type"] == "convergence_error"
+        else:
+            assert record.return_result == float(method[1:])
+    assert client.get_records(plain_id).status == RecordStatusEnum.complete
+
+    calls = [c for c in _calls(fake_qcengine) if c["task_config"].get("in_process")]
+    assert [c["methods"] for c in calls] == [[m] for m in methods]
+    assert len({c["pid"] for c in calls}) == 2
