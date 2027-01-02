@@ -1,0 +1,121 @@
+
+
+body, h1, h2, h3, h4, h5, h6 {
+    font-family: 'Roboto', sans-serif;
+}
+
+
+/* Make headings a little bit smaller */
+html {
+	--pst-font-family-base: 'Roboto', sans-serif;
+    --pst-font-size-h1: 2.00rem;
+    --pst-font-size-h2: 1.50rem;
+    --pst-font-size-h3: 1.25rem;
+    --pst-font-size-h4: 1.00rem;
+    --pst-font-size-h5: 1.00rem;
+    --pst-font-size-h6: 1.00rem;
+}
+
+
+html[data-theme="light"] {
+    --pst-color-primary: #0080C7;
+	--pst-color-warning: #ed1c24;
+	--pst-color-primary-highlight: #288ec5;
+	--pst-color-secondary: #513D92;
+	--pst-color-secondary-highlight: #5f48a9;
+}
+
+
+html[data-theme="dark"] {
+    --pst-color-primary: #0080C7;
+	--pst-color-warning: #ed1c24;
+	--pst-color-primary-highlight: #288ec5;
+	--pst-color-background: #1A1A1A;
+	--pst-color-on-background: #222222;
+	--pst-color-surface: #222222;
+	--pst-color-secondary: #513D92;
+	--pst-color-secondary-highlight: #5f48a9;
+}
+
+html[data-theme="light"] a:hover {
+	color: #1A1A1A;
+}
+
+html[data-theme="dark"] a:hover {
+	color: var(--pst-color-primary);
+}
+
+html[data-theme="dark"] h1, html[data-theme="dark"] h2, html[data-theme="dark"] h3, html[data-theme="dark"] h4, html[data-theme="dark"] h5, html[data-theme="dark"] h6 {
+	color: #ffffff;
+}
+
+a.headerlink {
+    color: var(--pst-color-primary-highlight);
+}
+
+
+html[data-theme="dark"] a {
+	color: #ffffff;
+}
+
+html[data-theme="dark"] .reference.external {
+	text-decoration: underline;
+
+}
+
+html[data-theme="dark"] p .reference.internal {
+	text-decoration: underline;
+
+}
+
+html[data-theme="dark"] a:hover {
+	color: var(--pst-color-primary);
+}
+
+html[data-theme="dark"] .prev-next-area a p.prev-next-title {
+    color: white;
+}
+
+html[data-theme="dark"] .prev-next-area:hover a:hover p.prev-next-title:hover {
+    color: var(--pst-color-primary);
+}
+
+html[data-theme="dark"] dt:target {
+    background-color: #000000;
+}
+
+
+html .toctree-wrapper li[class^=toctree-l] {
+	list-style: circle;
+}
+
+img:not(.logo__image, .footer_logo) {
+	padding: 20px;
+}
+
+
+.footer_logo {
+	max-height: 60px;
+}
+
+
+.footer-items__start {
+	width: 100%;
+  }
+
+/* Tighten up text in API docs */
+dl.class p {
+    margin-bottom: 0.4rem;
+}
+
+dl.class em.property {
+	font-size: smaller;
+	font-style: normal;
+}
+
+/* Get rid of side bar , based on https://github.com/executablebooks/sphinx-book-theme/issues/732#issuecomment-1752572223 */
+.bd-sidebar-primary div#rtd-footer-container {
+bottom:-1rem;
+margin:-1rem;
+position:fixed;
+}

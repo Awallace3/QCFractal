@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Release Notes &#8212; QCArchive documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  
+  <link href="_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=68b739ae" />
+  
+  
+  <script defer src="_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
+
+    <script src="_static/documentation_options.js?v=97cbb842"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'release_notes';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="QCFractal Server User Guide" href="admin_guide/index.html" />
+    <link rel="prev" title="NEB Records" href="user_guide/qcportal_reference/records/neb.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.71.post403+g4ec1ed62" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/qcarchive_logo.svg" class="logo__image only-light" alt=""/>
+    <img src="_static/qcarchive_logo_inverted.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">QCArchive</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="quickstart/index.html">
+    Quickstart
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="overview/index.html">
+    Overview
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="user_guide/index.html">
+    User Guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Release Notes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="admin_guide/index.html">
+    Admin Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="web_api/index.html">
+    Web API
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="developer_guide/index.html">
+    Developer Guide
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-external" href="https://molssi.org">
+    MolSSI
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MolSSI/QCFractal" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="quickstart/index.html">
+    Quickstart
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="overview/index.html">
+    Overview
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="user_guide/index.html">
+    User Guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Release Notes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="admin_guide/index.html">
+    Admin Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="web_api/index.html">
+    Web API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="developer_guide/index.html">
+    Developer Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://molssi.org">
+    MolSSI
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MolSSI/QCFractal" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Release Notes</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="release-notes">
+<h1>Release Notes<a class="headerlink" href="#release-notes" title="Link to this heading">#</a></h1>
+<section id="id1">
+<h2>0.71 / 2026-10-08<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p>This release contains many bugfixes and improvements, particularly related to authentication and security.
+Users can now create long-lived <strong>API tokens</strong> (<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1035">PR 1035</a>, <a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1043">PR 1043</a>), which can be used instead of a
+username/password by both the PortalClient and compute managers (and the raw API).
+Tokens can be named, renamed, given an expiration, and revoked. Server admins can control default and
+maximum token lifetimes with the new <code class="docutils literal notranslate"><span class="pre">api_token_default_lifetime</span></code> and <code class="docutils literal notranslate"><span class="pre">api_token_max_lifetime</span></code> options.
+See the user guide for details.</p>
+<p>Authentication in general has been hardened (<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1030">PR 1030</a>, <a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1031">PR 1031</a>). Failed logins are now
+rate limited, failed logins no longer reveal whether a user exists or is disabled, password hashes
+are upgraded, browser session keys are rotated on login and stored only as hashes in the database,
+expired sessions are periodically cleaned up, and cookie-authenticated (browser) requests now have CSRF protection.</p>
+<p><strong>Warning</strong>: Some defaults have changed that may affect existing deployments:</p>
+<ul class="simple">
+<li><p>The session cookie now defaults to <code class="docutils literal notranslate"><span class="pre">Secure</span></code>, <code class="docutils literal notranslate"><span class="pre">HttpOnly</span></code>, and <code class="docutils literal notranslate"><span class="pre">SameSite=Lax</span></code>. If you serve
+a browser-based client over plain HTTP, set <code class="docutils literal notranslate"><span class="pre">user_session_cookie_secure</span></code> to false.</p></li>
+<li><p>Compute managers now verify the server’s SSL certificate by default (<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1027">PR 1027</a>). If your server uses
+a self-signed certificate, set <code class="docutils literal notranslate"><span class="pre">verify:</span> <span class="pre">false</span></code> in the manager’s server configuration.</p></li>
+<li><p>CORS with <code class="docutils literal notranslate"><span class="pre">supports_credentials</span></code> enabled can no longer be used with a wildcard (<code class="docutils literal notranslate"><span class="pre">*</span></code>) origin.</p></li>
+</ul>
+<p>Records and datasets now have an <code class="docutils literal notranslate"><span class="pre">owner_user</span></code> field alongside the existing <code class="docutils literal notranslate"><span class="pre">creator_user</span></code>,
+and projects have a <code class="docutils literal notranslate"><span class="pre">creator_user</span></code> and <code class="docutils literal notranslate"><span class="pre">owner_groups</span></code> (<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1042">PR 1042</a>). For now, the owner is just the creator,
+but this lays the groundwork for future permission/ownership features. Older clients should be able to work
+with this server, except when using projects. If you use projects, upgrade your client.</p>
+<p>There are also a few database migrations in this release, although none of them should take very long.
+For records that failed with nested errors, stdout/stderr were being lost (<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1041">PR 1041</a>). This is fixed, and
+the script <code class="docutils literal notranslate"><span class="pre">server_admin/backfill_nested_error_stdout.py</span></code> can be used to recover the stdout/stderr
+of existing affected records.</p>
+<p>This release is also fixes compatibility with SQLAlchemy 2.1 (<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1038">PR 1038</a>, <a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1039">PR 1039</a>).</p>
+<p>Notable PRs:</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1027">PR 1027</a>) Default to verifying SSL certificates for compute managers</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1028">PR 1028</a>) Always use batching with <code class="docutils literal notranslate"><span class="pre">ds.modify_records</span></code></p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1029">PR 1029</a>) Background dataset record modification &amp; filtering of dataset records by status</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1030">PR 1030</a>) Authentication hardening (rate limiting, CSRF protection, secure cookie defaults, and more)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1031">PR 1031</a>) Store only hashes of browser session keys in the database</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1032">PR 1032</a>) Improve typing for QCPortal and fix <code class="docutils literal notranslate"><span class="pre">reset()</span></code> in query iterators</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1033">PR 1033</a>) Simplify flask storage socket bookkeeping</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1034">PR 1034</a>) Fix some issues with OpenAPI specification generation</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1035">PR 1035</a>) Add API tokens</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1036">PR 1036</a>) Lots of small fixes for projects, and the ability to update project metadata</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1037">PR 1037</a>) Allow separate QCEngine and worker memory limits (<code class="docutils literal notranslate"><span class="pre">qcengine_memory_per_worker</span></code>) (<a class="extlink-contrib reference external" href="https://github.com/esingh41">&#64;esingh41</a>)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1038">PR 1038</a>, <a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1039">PR 1039</a>) SQLAlchemy 2.1 compatibility and better handling of database connection URIs
+(special characters, IPv6, multi-host)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1040">PR 1040</a>) Remove the unused <code class="docutils literal notranslate"><span class="pre">reset_running</span></code> record function</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1041">PR 1041</a>) Fix stdout/stderr being lost for failed records with nested errors</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1042">PR 1042</a>) Add <code class="docutils literal notranslate"><span class="pre">owner_user</span></code> to records and datasets, and <code class="docutils literal notranslate"><span class="pre">creator_user</span></code>/<code class="docutils literal notranslate"><span class="pre">owner_groups</span></code> to projects</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1043">PR 1043</a>) Ability to rename API tokens</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1044">PR 1044</a>) Fix race conditions in internal jobs and remove internal job <code class="docutils literal notranslate"><span class="pre">after_function</span></code></p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1046">PR 1046</a>) Fix error when querying dataset records of specified dataset types</p></li>
+</ul>
+</section>
+<section id="id2">
+<h2>0.70 / 2026-08-16<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>The big v0.70 release is here! Main thing is full pydantic v2. support (which was holding
+back python 3.14 compatibility). This has been fairly thoroughly test, although
+I wouldn’t be surprised for compatibility bugs to pop up.</p>
+<p>One other big internal change is the move away from a custom msgpack-based column type
+for molecule fields towards postgres-native fields. This will allow for some cool features
+in the future related to molecule organization.</p>
+<p><strong>Warning</strong>: The molecule migration can take a very long time, depending on how many
+molecules you have. If you have on the order of 100M, this could take several hours to a day.
+If constant uptime is required, you can use the script <cite>server_admin/migrate_molecule_msgpack.py</cite>
+on a current v0.65 installation to cut down some of the time. However, there still is some lengthy
+time and heavy I/O required during the alembic migration. If you want details, contact the developers.</p>
+<p>This release also includes a security fix related to a delay between disabling a user and that user’s access
+actually being restricted. This was pointed out by security researchers Corban Villa &amp; Sohee Sohee Kim.
+While this is relatively benign at the moment, it may become more serious in
+future deployments - see <a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1022">PR 1022</a> for details!</p>
+<p>Notable PRs:</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1004">PR 1004</a>) Full pydantic v2 and python 3.14 compatibility</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1014">PR 1014</a>) Rework internal RBAC/permissions handling and route decorators</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1015">PR 1015</a>) Add more project attachment functionality and querying of projects by dataset id</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1016">PR 1016</a>) Add typing to all routes and the ability to generate/fetch an OpenAPI spec</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1018">PR 1018</a>) Use simpler/faster query for compute history manager name</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1019">PR 1019</a>) Add roles to the docs (<a class="extlink-contrib reference external" href="https://github.com/cgbriggs99">&#64;cgbriggs99</a>)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1020">PR 1020</a>) Fix default argument in the NEB query model</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1021">PR 1021</a>) Migrate molecule storage away from opaque msgpack columns to postgres-native types</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1022">PR 1022</a>) Improve JWT security for disabling/downgrading accounts (credit to <a class="extlink-contrib reference external" href="https://github.com/corbanvilla">&#64;corbanvilla</a>, <a class="extlink-contrib reference external" href="https://github.com/soh3e">&#64;soh3e</a>, <a class="extlink-contrib reference external" href="https://github.com/dderpym">&#64;dderpym</a> for discovery).</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1023">PR 1023</a>) Greatly clean up and expand the documentation</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1024">PR 1024</a>) Better handling of testing command line options and remove unneeded dependencies</p></li>
+</ul>
+</section>
+<section id="id3">
+<h2>0.65 / 2026-06-02<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>A few more bugfixes and cleanup. This is a small release before the much more consequential
+v0.70 release (which will be the first with full python 3.14 and pydantic v2 compatibility).
+That release is tentatively scheduled for later this month.</p>
+<p>In the meantime, this fixes a few issues that have cropped up, and also adds a few features.</p>
+<p>Notable PRs:</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/997">PR 997</a>) Fix unfriendly errors with project link_dataset/link_record</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/998">PR 998</a>) Fix bug in reset logic caused by dictionary comprehension (<a class="extlink-contrib reference external" href="https://github.com/vlita">&#64;vlita</a>)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1003">PR 1003</a>) Add handling of extra_executor_options for all executor types</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1005">PR 1005</a>) Add more querying ability for records (including querying which project a record belongs to)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1007">PR 1007</a>) Implement some server stats tracking</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1008">PR 1008</a>) Add ability to create torsiondrive dataset entries from an optimization dataset</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/1011">PR 1011</a>) Swallow/ignore stdout/stderr from qcengine to prevent json parsing issues</p></li>
+</ul>
+</section>
+<section id="id4">
+<h2>0.64 / 2026-03-04<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>Some cleanup and some small bug fixes. Some old code and migrations were removed and some
+incorrect endpoints were fixed.</p>
+<p>One bigger change is the improved use of upserts (ON CONFLICT DO NOTHING) in postgres, particularly
+for the molecule table but also on specification tables. This should eliminate some deadlocks
+that were happening due to the use of advisory locks.</p>
+<p>Some bugs found during the development of the web app were fixed. These related to the “/me” endpoint which
+is not used by the PortalClient, but will be used by the web app. Also, we improved the performance
+of dataset listing, which was getting slow on our large instances.</p>
+<p>This release also introduces pydantic v2 in a few isolated areas (configuration files), with more
+coming the next version.</p>
+<p>Notable PRs:</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/977">PR 977</a>) Adding &amp; cleaning documentation</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/978">PR 978</a>) Update server and compute config to use pydantic v2</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/980">PR 980</a>) Remove pre-v0.50 database migrations</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/985">PR 985</a>) Making dataset views should always include required record fields</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/988">PR 988</a>) Improve errors for exporting to qcschema with missing data</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/991">PR 991</a>, <a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/992">PR 992</a>) Fix /me endpoints and add tests</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/993">PR 993</a>) Add owner/user to project listing</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/994">PR 994</a>) Rework database locking to use upserts when possible</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/995">PR 995</a>) Faster record count in dataset list</p></li>
+</ul>
+</section>
+<section id="id5">
+<h2>0.63 / 2025-09-26<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p>The main big change is moving the snowflake from using multiprocessing to threads. This should
+be even cleaner than before at the expense of a bit of performance (maybe). There were reports
+of multiprocessing still causing problems on certain architectures. This hopefully fixes that for everyone.</p>
+<p>This release also includes nacent support for ingesting records from external sources (ie, uploading
+records from another server, or ones you have created yourself). Right now only individual records
+can be imported, and only into a project. See <a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/972">PR 972</a>.</p>
+<p>There is a change to how some data is stored internally inside records. This should be backwards compatible
+and invisible to the user.</p>
+<p>Also of note, python 3.9 is no longer supported.</p>
+<p>Notable PRs:</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/965">PR 965</a>) Switch to using threads in snowflake</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/967">PR 967</a>) Change how child records are stored (not in PrivateAttr)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/972">PR 972</a>) Ability to ingest/import records from other sources</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/973">PR 973</a>) Remove python 3.9 support</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/974">PR 974</a>) Handle more file types when uploading molecule files</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/975">PR 975</a>) Check if native files has been set before fetching</p></li>
+</ul>
+</section>
+<section id="id6">
+<h2>0.61 / 2025-05-15<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<p>Some good bug fixes, and important features. Mainly, an initial beta version of projects.</p>
+<p>This release also adds lots of functionality useful for building web applications against the server.</p>
+<p>Internally, one big change - roles and permissions is now handled in a streamlined fashion, rather than using
+attribute-based access control (<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/928">PR 928</a>). As a side effect, this removes the ability to customize roles (which I don’t
+believe anyone did).</p>
+<dl class="simple">
+<dt>One small interface change:</dt><dd><ul class="simple">
+<li><p><cite>owner_user</cite> is renamed to <cite>creator_user</cite> and <cite>owner_group</cite> is removed (<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/931">PR 931</a>)</p></li>
+</ul>
+</dd>
+</dl>
+<p>Notable PRs for this release:</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/927">PR 927</a>) Improve sessions and add endpoints for preferences and uncompressed outputs</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/928">PR 928</a>) Rework global roles and permissions</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/932">PR 932</a>) Use postgres views for getting child records and database records</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/931">PR 931</a>) Rename owner_user and remove owner_group</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/937">PR 937</a>) Add query for active managers</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/938">PR 938</a>) Lay groundwork for file uploads</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/939">PR 939</a>) Add getting dataset status by compute tag</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/940">PR 940</a>) Fix active task reporting in compute manager</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/941">PR 941</a>) Allow entries that exist to be skipped when copying between datasets (J. Clark <a class="extlink-contrib reference external" href="https://github.com/jaclark5">&#64;jaclark5</a>)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/942">PR 942</a>) Allow copying specs between datasets with same name/id</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/944">PR 944</a>) Initial implementation of projects</p></li>
+</ul>
+</section>
+<section id="id7">
+<h2>0.60 / 2025-04-05<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<p>Some good bug fixes, and important features. Mainly, the ability to add entries in the background, and
+import/export of dataset scaffolds (Thanks to <a class="extlink-contrib reference external" href="https://github.com/jaclark5">&#64;jaclark5</a>)!</p>
+<p>There some interfaces changes related to datasets and record submission. <strong>These are intended to be
+backwards compatible, so if you have issues open an issue</strong>. Those changes:</p>
+<ul class="simple">
+<li><p>Dataset <code class="docutils literal notranslate"><span class="pre">metadata</span></code> has been moved to <code class="docutils literal notranslate"><span class="pre">extras</span></code>. The <code class="docutils literal notranslate"><span class="pre">extras</span></code> field was never able to be set or otherwise
+modified, and <code class="docutils literal notranslate"><span class="pre">metadata</span></code> was ambiguous (and also a little messy to handle since it is a reserved keyword in SQLAlchemy).</p></li>
+<li><p>Dataset <code class="docutils literal notranslate"><span class="pre">visibility</span></code> and <code class="docutils literal notranslate"><span class="pre">group</span></code> have been removed. <code class="docutils literal notranslate"><span class="pre">visibility</span></code> was never really acted upon, and <code class="docutils literal notranslate"><span class="pre">group</span></code> is confusing.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tag</span></code> and <code class="docutils literal notranslate"><span class="pre">priority</span></code> have been renamed to <code class="docutils literal notranslate"><span class="pre">compute_tag</span></code> and <code class="docutils literal notranslate"><span class="pre">compute_priority</span></code> everywhere.</p></li>
+<li><p>Similarly, datasets now have a <code class="docutils literal notranslate"><span class="pre">default_compute_tag</span></code> and <code class="docutils literal notranslate"><span class="pre">default_compute_priority</span></code></p></li>
+</ul>
+<p>All these fields are still accessible via their old names, and functions that used them as keyword parameters should
+still work (if not, open an issue). For example, <code class="docutils literal notranslate"><span class="pre">ds.submit(tag='large-mem')</span></code> should still work.</p>
+<p>Notable PRs for this release:</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/900">PR 900</a>) Allow entry/specification names to be passed to get_properties_df (J. Nash <a class="extlink-contrib reference external" href="https://github.com/janash">&#64;janash</a>)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/906">PR 906</a>) Use 0 initial blocks in Parsl</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/907">PR 907</a>) Add more info to list_datasets</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/910">PR 910</a>) Add external dataset scaffold to/from JSON (J. Clark <a class="extlink-contrib reference external" href="https://github.com/jaclark5">&#64;jaclark5</a>)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/911">PR 911</a>) Remove some fields from datasets</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/913">PR 913</a>) Rename tag and priority to <code class="docutils literal notranslate"><span class="pre">compute_tag</span></code> and <code class="docutils literal notranslate"><span class="pre">compute_priority</span></code></p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/915">PR 915</a>) Fix bug when adding entries to a reaction dataset as a tuple (J. Clark <a class="extlink-contrib reference external" href="https://github.com/jaclark5">&#64;jaclark5</a>)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/916">PR 916</a>) Ability to add entries in the background</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/917">PR 917</a>) Batch of dataset record modification operations</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/918">PR 918</a>, <a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/921">PR 921</a>) Properly implement browser sessions and session cookies</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/920">PR 920</a>) Tolerate long paths for database sockets</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/923">PR 923</a>, <a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/924">PR 924</a>) Better error handling in running conda commands in compute workers (J. Clark <a class="extlink-contrib reference external" href="https://github.com/jaclark5">&#64;jaclark5</a>)</p></li>
+</ul>
+</section>
+<section id="id8">
+<h2>0.59 / 2025-02-17<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<p>A few bug fixes in this, but one big new feature - the ability to copy entries, specifications,
+and records from another dataset! See
+<a class="reference external" href="https://docs.qcarchive.molssi.org/user_guide/datasets/creating.html#cloning-a-dataset">documentation</a>
+for details.</p>
+<p>Notable PRs:</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/890">PR 890</a>) Fixes a math error in finding dead managers</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/892">PR 892</a>) Fix error when creating large files on S3</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/896">PR 896</a>) Ability to clone datasets and copy entries/specifications/records from other datasets</p></li>
+</ul>
+</section>
+<section id="id9">
+<h2>0.58 / 2025-01-31<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
+<p>This release has some big new features! These new features should be stable, but report
+any bugs you may find.</p>
+<p>1. Dataset views can now be attached to a dataset and stored in S3-compatible storage. The views are
+created server-side, which is very efficient.
+2. Dataset record submission can now be handled server-side as well. A call to <cite>background_submit</cite>
+will return immediately, while the submission happens via an internal job on the server
+3. New manybody implementation</p>
+<p><strong>Note:</strong> The new manybody implementation is not compatible with old manybody data. The upgrade
+will check if manybody records exist and will not upgrade if any are present. I don’t expect this to
+cause issues, but if it does, contact me.</p>
+<p>In addition, there are many other small features and fixes</p>
+<p>Notable PRs:</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/866">PR 866</a>) Better error message with snowflake import of qcfractalcompute</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/867">PR 867</a>) Fix an awkward exception when a dataset record could not be found</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/869">PR 869</a>) Allow for manual specification of snowflake host</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/871">PR 871</a>) Improvement for the way specifications are added to the database</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/872">PR 872</a>) Simplification of how task queue sorts records that belong to services</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/874">PR 874</a>) Improvements to internal job handling</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/876">PR 876</a>) Ability to specify times in configurations files as user-friendly strings</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/877">PR 877</a>) Option to shut down managers that are idle for too long (ie, do not pick up tasks)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/878">PR 878</a>) Dataset internal jobs, external files, and server-side view creation</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/879">PR 879</a>) New manybody implementation</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/880">PR 880</a>) Ability to create a portal client object from environment variables</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/881">PR 881</a>) Ability to submit dataset records as a background job</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/882">PR 882</a>) Improvements to processing of returned data</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/885">PR 885</a>) Use officially-released geometric</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/886">PR 886</a>) Use retries for JWT fetching (to help with some sporadic errors)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/889">PR 889</a>) Implement jitter for manager heartbeats and updates</p></li>
+</ul>
+</section>
+<section id="id10">
+<h2>0.57 / 2024-12-12<a class="headerlink" href="#id10" title="Link to this heading">#</a></h2>
+<p>A couple new features, some nice improvements, and of course some bug fixes!
+This update should be backwards compatible - new clients can access old servers, and old clients can
+access new servers. Same for compute managers.</p>
+<p><strong>Note:</strong> this release drops support for Python 3.8, which is now EOL.</p>
+<p>Notable PRs:</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/848">PR 848</a>) Pin APSW (an SQLite wrapper) to a recent version</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/851">PR 851</a>) Mark managers as modified when they claim or return something (to prevent busy managers from being inactivated)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/852">PR 852</a>) Improve performance of task claiming by managers</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/853">PR 853</a>) Reduce number of SQLAlchemySocket instances created on startup</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/854">PR 854</a>) Extras fields of records should not be None/NULL</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/855">PR 855</a>) Improve script startup time by lazy-loading pandas</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/856">PR 856</a>) Drop support for python 3.8</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/857">PR 857</a>) Add option for opt-in usage tracking for Parsl</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/858">PR 858</a>) Pin pyjwt &amp; enable invalid subject handling</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/861">PR 861</a>) Ability to add entries to a singlepoint dataset from other datasets</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/863">PR 863</a>) Remove channels from Parsl config</p></li>
+</ul>
+</section>
+<section id="id11">
+<h2>0.56 / 2024-07-09<a class="headerlink" href="#id11" title="Link to this heading">#</a></h2>
+<p>Two small bugfixes. One is related to how the cache works, the other is a slight modification of the NEB specification.</p>
+<p>The fix to the caching behavior should help with a lot of unexpected behavior related to caching. See <a class="extlink-issue reference external" href="https://github.com/MolSSI/QCFractal/issues/844">Issue 844</a>.</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/841">PR 841</a>) Remove hessian_reset keyword from NEB (<a class="extlink-contrib reference external" href="https://github.com/hjnpark">&#64;hjnpark</a>)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/843">PR 843</a>) Write records to cache immediately after fetching</p></li>
+</ul>
+</section>
+<section id="id12">
+<h2>0.55 / 2024-05-23<a class="headerlink" href="#id12" title="Link to this heading">#</a></h2>
+<p>Some moderate improvements - mainly, the use of ASPW for SQLite, and the removal of the never-used manager log and
+serverinfo log tables. Also adds maintenance jobs for removing old access log and completed internal jobs.</p>
+<p>This release also adds the ability to more-strictly handle queue tags (to prevent managers with <cite>*</cite> as a tag from pulling
+everything).</p>
+<p>In addition, lots of smaller bug fixes and improvements.</p>
+<p>Notable PRs:</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/819">PR 819</a>) Fix native_files fields return from server &amp; ORM</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/821">PR 821</a>) Enable dumping a database from a snowflake</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/822">PR 822</a>) Fix missing client on cached dataset records</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/825">PR 825</a>) Fix database constraint violation when program version contains uppercase characters</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/826">PR 826</a>) Fix type of results in ServiceSubtaskRecord</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/829">PR 829</a>) Replace sqlite3 (python stdlib module) with APSW</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/830">PR 830</a>) Remove server stats &amp; compute manager logs</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/831">PR 831</a>) Add internal job to delete old access log entries</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/832">PR 832</a>) Add internal job to delete old, finished internal jobs</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/834">PR 834</a>) Add property to get errored child records</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/835">PR 835</a>) Better handling of queue tags (strict queue tags and case insensitivity)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/836">PR 836</a>) Replace gunicorn with waitress and fix logging issues</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/837">PR 837</a>) Commit to database after every returned task is processed (to help prevent deadlocks)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/838">PR 838</a>) Better handling of passwords with <cite>init-db</cite></p></li>
+</ul>
+</section>
+<section id="id13">
+<h2>0.54.1 / 2024-04-12<a class="headerlink" href="#id13" title="Link to this heading">#</a></h2>
+<p>This is a minor fix-up release that fixes a few issues from the v0.54 release.</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/815">PR 815</a>) Adds tag to the task queue sort index</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/816">PR 816</a>) Fixes a few issues related to caching</p></li>
+</ul>
+</section>
+<section id="id14">
+<h2>0.54 / 2024-04-09<a class="headerlink" href="#id14" title="Link to this heading">#</a></h2>
+<p>Two big features of this release is client-side caching (including views) and the ability to download more of records.
+As part of this, fetching lots of records from a server will automatically scale to keep a relatively constant
+request time, rather than use a fixed batch size.</p>
+<p>Client-side caching is relatively functional, but this was a major change, so feel free to report issues as always.</p>
+<p>In addition, there is some of the usual cleanup.</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/802">PR 802</a>) Implement client-side caching using SQLite</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/808">PR 808</a>) Better handling of missing tags/programs from managers</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/809">PR 809</a>) Improve fetching speed by allowing for including more of records</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/811">PR 811</a>) Improve task queue performance by storing time in the task queue table directly</p></li>
+</ul>
+</section>
+<section id="id15">
+<h2>0.53 / 2024-01-09<a class="headerlink" href="#id15" title="Link to this heading">#</a></h2>
+<p>The only real thing to report is fixing of molecules returned from the server. Other than that,
+a little bit of cleanup in preparation for implementing new features in the future
+No breaking changes. Upgrading qcportal is recommended, but is not required.</p>
+<p>Notable pull requests and features:</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/798">PR 798</a>) Mark molecules coming from the server as already validated, and remove <cite>fix_com</cite> and <cite>fix_orientation</cite> from the database.</p></li>
+</ul>
+</section>
+<section id="id16">
+<h2>0.52 / 2023-11-29<a class="headerlink" href="#id16" title="Link to this heading">#</a></h2>
+<p>Some improvements and bugfixes, but no breaking changes. Upgrading qcportal is recommended
+due to fixes related to JWTs, but is not required. The same is true with compute managers.</p>
+<p>Notable pull requests and features:</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/781">PR 781</a>) Fixes issues related to shutdown of snowflakes, particularly with Python 3.12</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/783">PR 783</a>, <a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/793">PR 793</a>) Fixes JWT refresh issues that cause errors in clients</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/785">PR 785</a>) Some cleanups related to Python 3.12 (including removing use of removing <cite>pkg_resources</cite> module)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/787">PR 787</a>) Pydantic v1/v2 dual compatibility (L. Naden <a class="extlink-contrib reference external" href="https://github.com/lnaden">&#64;lnaden</a>, M. Thompson <a class="extlink-contrib reference external" href="https://github.com/mattwthompson">&#64;mattwthompson</a>, L. Burns <a class="extlink-contrib reference external" href="https://github.com/loriab">&#64;loriab</a>)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/792">PR 792</a>) Add ability to get status overview of child records (such as optimizations of a torsiondrive)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/794">PR 794</a>) Remove use of now-deprecated <cite>utctime</cite> function and improve handling of timezones</p></li>
+</ul>
+</section>
+<section id="id17">
+<h2>0.51 / 2023-10-19<a class="headerlink" href="#id17" title="Link to this heading">#</a></h2>
+<p>Many new improvements, but very little in the way of breaking changes. Upgrading qcportal is recommended
+due to efficiency gains, but is not required.</p>
+<p>Notable pull requests and features:</p>
+<ul class="simple">
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/745">PR 745</a>) Compute manager documentation (D. Dotson <a class="extlink-contrib reference external" href="https://github.com/dotsdl">&#64;dotsdl</a>)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/750">PR 750</a>) Use a <a class="reference external" href="https://www.postgresql.org/docs/current/ddl-generated-columns.html">computed/generated column</a> for lower-case dataset names (lname)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/751">PR 751</a>) Some cleanups, including removing dependence of <code class="docutils literal notranslate"><span class="pre">geometric_nextchain.py</span></code> on QCPortal</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/752">PR 752</a>) Tests requiring geoip test data are now automatically skipped if not available</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/753">PR 753</a>) Improve/Fix JWT handling</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/757">PR 757</a>) Gracefully handle missing User-Agent</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/758">PR 758</a>) Requests now will be automatically retried in case of connection or networking issues</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/759">PR 759</a>) Implement functionality for checking why a record is in the waiting state</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/760">PR 760</a>) Add existing_ok=True for add_dataset</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/761">PR 761</a>) Handle duplicates and renames in qcvars</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/762">PR 762</a>) Add display of number of records in a dataset, and ability to get number of records in a dataset</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/763">PR 763</a>) reset_records() only resets errored records now</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/764">PR 764</a>) Add ability to get a list of properties computed in a dataset</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/765">PR 765</a>) Improve compile_values and related functions (J. Nash <a class="extlink-contrib reference external" href="https://github.com/janash">&#64;janash</a>)</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/768">PR 768</a>) Enable use of environment variables when specifying paths in the compute manager config</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/769">PR 769</a>) Improve the efficiency of adding large numbers of entries to a dataset</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/773">PR 773</a>) Improve manager logging of task and record information</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/774">PR 774</a>) Removed forced version checks between client and server</p></li>
+<li><p>(<a class="extlink-pr reference external" href="https://github.com/MolSSI/QCFractal/pull/775">PR 775</a>) Add automatic batching in ds.add_entries() and ds.submit()</p></li>
+</ul>
+</section>
+<section id="id18">
+<h2>0.50 / 2023-09-12<a class="headerlink" href="#id18" title="Link to this heading">#</a></h2>
+<p>Major refactoring of everything. Too many changes to enumerate, but see <a class="reference external" href="https://molssi.github.io/QCFractal">docs</a> for details.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="user_guide/qcportal_reference/records/neb.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">NEB Records</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="admin_guide/index.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">QCFractal Server User Guide</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">0.71 / 2026-10-08</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">0.70 / 2026-08-16</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">0.65 / 2026-06-02</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">0.64 / 2026-03-04</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">0.63 / 2025-09-26</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">0.61 / 2025-05-15</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">0.60 / 2025-04-05</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">0.59 / 2025-02-17</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">0.58 / 2025-01-31</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">0.57 / 2024-12-12</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">0.56 / 2024-07-09</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">0.55 / 2024-05-23</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">0.54.1 / 2024-04-12</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">0.54 / 2024-04-09</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">0.53 / 2024-01-09</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">0.52 / 2023-11-29</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">0.51 / 2023-10-19</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">0.50 / 2023-09-12</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="_sources/release_notes.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <script defer src="_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+  
+
+
+
+  
+  
+  
+  
+  
+  
+  
+
+
+<div class="row h-10">
+    <div class="col-2">
+        <a href="https://molssi.org/" target="_blank" title="Go to MolSSI in a new tab">
+            <img src="_static/molssi_main_logo.png" class="logo__image only-light footer_logo" alt="Logo image">
+            <img src="_static/molssi_main_logo_inverted_white.png" class="logo__image only-dark footer_logo" alt="Logo image">
+        </a>
+    </div>
+    <div class="col-8">
+        <p> &copy; Copyright 2019-2023 <a href="https://molssi.org/">The Molecular Sciences Software Institute</a></p>
+        <p>Funded by the National Science Foundation 
+          <a href="https://nsf.gov/awardsearch/showAward?AWD_ID=1547580">OAC-1547580</a> and 
+          <a href="https://www.nsf.gov/awardsearch/showAward?AWD_ID=2136142">CHE-2136142.</a></p>
+ 
+        
+        <p class="sphinx-version">
+        Created using <a href="http://sphinx-doc.org/">Sphinx</a> 9.0.4.<br>
+        </p>
+        
+
+        <p class="theme-version">
+        Built with a customized <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
+        </p>
+
+    </div>
+    <div class="col-2">
+        <a href="https://nsf.gov/" target="_blank" title="Go to the NSF in a new tab">
+            <img src="_static/nsf.png" class="footer_logo" alt="The NSF">
+          </a>
+    </div>
+</div></div>
+      
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

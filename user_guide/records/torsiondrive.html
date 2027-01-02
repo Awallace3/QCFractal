@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Torsiondrive calculations &#8212; QCArchive documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  
+  <link href="../../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=68b739ae" />
+  
+  
+  <script defer src="../../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
+
+    <script src="../../_static/documentation_options.js?v=97cbb842"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/records/torsiondrive';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Manybody calculations" href="manybody.html" />
+    <link rel="prev" title="Gridoptimization calculations" href="gridoptimization.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.71.post403+g4ec1ed62" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/qcarchive_logo.svg" class="logo__image only-light" alt=""/>
+    <img src="../../_static/qcarchive_logo_inverted.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">QCArchive</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../quickstart/index.html">
+    Quickstart
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../overview/index.html">
+    Overview
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../release_notes.html">
+    Release Notes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../admin_guide/index.html">
+    Admin Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../web_api/index.html">
+    Web API
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../developer_guide/index.html">
+    Developer Guide
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-external" href="https://molssi.org">
+    MolSSI
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MolSSI/QCFractal" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../quickstart/index.html">
+    Quickstart
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../overview/index.html">
+    Overview
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    User Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../release_notes.html">
+    Release Notes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../admin_guide/index.html">
+    Admin Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../web_api/index.html">
+    Web API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../developer_guide/index.html">
+    Developer Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://molssi.org">
+    MolSSI
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MolSSI/QCFractal" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../client_setup.html">QCPortal Installation &amp; Setup</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../connecting_qcportal.html">Connecting to a server</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../metadata.html">Interpreting metadata</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../query_iterators.html">Query Iterators</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../molecule.html">Molecules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../record_retrieval.html">Retrieving records</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../record_submission.html">Submitting computations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../record_management.html">Managing Records</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../datasets/index.html">Datasets</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../datasets/basics.html">Using datasets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../datasets/creating.html">Creating datasets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../datasets/maintenance.html">Maintenance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../datasets/caching.html">Caching &amp; Views</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../datasets/attachments.html">Attachments</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../projects/index.html">Projects</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../projects/records.html">Records in a Project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../projects/datasets.html">Datasets in a Project</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Record &amp; Computation Types</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="base.html">Base Record</a></li>
+<li class="toctree-l2"><a class="reference internal" href="singlepoint.html">Singlepoint calculations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="optimization.html">Optimization calculations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="gridoptimization.html">Gridoptimization calculations</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Torsiondrive calculations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="manybody.html">Manybody calculations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reaction.html">Reaction calculations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="neb.html">NEB calculations</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../qcportal_reference/index.html">QCPortal API Reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/clients.html">QCPortal Clients</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/auth.html">Authentication and User Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/base_models.html">Base Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/molecules.html">Molecule</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/projects.html">Projects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/metadata_models.html">Metadata Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/tasks_services.html">Tasks and Services</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/internal_jobs.html">Internal Jobs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/serverinfo.html">Server Information</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/managers.html">Managers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/external_files.html">External Files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/utils_misc.html">Utilities and Miscellaneous</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/records/base_record_models.html">Base Record Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/records/singlepoint.html">Singlepoint Records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/records/optimization.html">Optimization Records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/records/torsiondrive.html">Torsiondrive Records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/records/gridoptimization.html">Gridoptimization Records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/records/manybody.html">Manybody Records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/records/reaction.html">Reaction Records</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../qcportal_reference/records/neb.html">NEB Records</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">QCArchive User Guide</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Record &amp; Computation Types</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Torsiondrive calculations</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="torsiondrive-calculations">
+<h1>Torsiondrive calculations<a class="headerlink" href="#torsiondrive-calculations" title="Link to this heading">#</a></h1>
+<p>Torsiondrives perform constrained scans over one or more dihedral angles.
+At each grid point (a specific set of dihedral values), a constrained geometry
+optimization is performed to minimize the energy while keeping the target
+dihedral(s) fixed. This produces a map of optimized structures and energies
+across the dihedral grid.</p>
+<section id="torsiondrive-records">
+<span id="torsiondrive-record"></span><h2>Torsiondrive Records<a class="headerlink" href="#torsiondrive-records" title="Link to this heading">#</a></h2>
+<p>Torsiondrive records contain all the fields of a <a class="reference internal" href="base.html"><span class="doc">base record</span></a>, and additionally include:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">initial_molecules</span></code> - The starting molecules for the scan (one torsiondrive can start from multiple initial geometries)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">optimizations</span></code> - A mapping from grid keys to lists of constrained
+<a class="reference internal" href="../qcportal_reference/records/optimization.html#qcportal.optimization.record_models.OptimizationRecord" title="qcportal.optimization.record_models.OptimizationRecord"><code class="xref py py-class docutils literal notranslate"><span class="pre">OptimizationRecord</span></code></a> objects</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">minimum_optimizations</span></code> - A mapping from grid keys to the selected lowest-energy
+<a class="reference internal" href="../qcportal_reference/records/optimization.html#qcportal.optimization.record_models.OptimizationRecord" title="qcportal.optimization.record_models.OptimizationRecord"><code class="xref py py-class docutils literal notranslate"><span class="pre">OptimizationRecord</span></code></a> for each grid point</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">specification</span></code> - The scan/optimization setup (see below)</p></li>
+</ul>
+<p>Grid keys identify points in the dihedral scan. They are tuples whose length equals the
+number of scanned dihedrals.</p>
+<p>Convenience properties include:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.TorsiondriveRecord.optimizations" title="qcportal.torsiondrive.record_models.TorsiondriveRecord.optimizations"><code class="xref py py-attr docutils literal notranslate"><span class="pre">optimizations</span></code></a> -
+Returns a dictionary mapping grid keys (tuples) to lists of optimization records run at that key.</p></li>
+<li><p><a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.TorsiondriveRecord.minimum_optimizations" title="qcportal.torsiondrive.record_models.TorsiondriveRecord.minimum_optimizations"><code class="xref py py-attr docutils literal notranslate"><span class="pre">minimum_optimizations</span></code></a> -
+Returns a dictionary mapping grid keys (tuples) to the lowest-energy optimization record at each key.</p></li>
+<li><p><a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.TorsiondriveRecord.final_energies" title="qcportal.torsiondrive.record_models.TorsiondriveRecord.final_energies"><code class="xref py py-attr docutils literal notranslate"><span class="pre">final_energies</span></code></a> -
+Returns a dictionary mapping grid keys (tuples) to the final energy (a.u.) from the minimum optimization at that key.</p></li>
+</ul>
+</section>
+<section id="torsiondrive-specification">
+<span id="id1"></span><h2>Torsiondrive Specification<a class="headerlink" href="#torsiondrive-specification" title="Link to this heading">#</a></h2>
+<p>The <a class="reference internal" href="../../overview/glossary.html#glossary-specification"><span class="std std-ref">specification</span></a> for a torsiondrive is a
+<a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.TorsiondriveSpecification" title="qcportal.torsiondrive.record_models.TorsiondriveSpecification"><code class="xref py py-class docutils literal notranslate"><span class="pre">TorsiondriveSpecification</span></code></a>. The key fields are:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">program</span></code> - The torsiondrive driver program (<code class="docutils literal notranslate"><span class="pre">&quot;torsiondrive&quot;</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">optimization_specification</span></code> - How each constrained optimization should be run; see
+<a class="reference internal" href="optimization.html#optimization-specification"><span class="std std-ref">Optimization Specification</span></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">keywords</span></code> - Torsiondrive scan definition and related options</p></li>
+</ul>
+<p>Keywords are provided via <a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.TorsiondriveKeywords" title="qcportal.torsiondrive.record_models.TorsiondriveKeywords"><code class="xref py py-class docutils literal notranslate"><span class="pre">TorsiondriveKeywords</span></code></a> and include:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dihedrals</span></code> (list of 4-tuples of ints) - The dihedral indices to scan.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">grid_spacing</span></code> (list of ints, degrees) - The grid spacing for each dihedral. If multiple
+values are given, they are paired element-wise with the dihedrals.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dihedral_ranges</span></code> (optional list of (lower, upper) degree pairs) - Limits the scan range for each dihedral.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">energy_decrease_thresh</span></code> (float, optional) - Smallest energy decrease to trigger launching
+new optimizations from a grid point.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">energy_upper_limit</span></code> (float, optional, a.u.) - Skip launching new optimizations whose starting energy is above
+the current global minimum by more than this amount.</p></li>
+</ul>
+<p>Note: The constrained optimizations at each grid point use the details supplied by the
+<a class="reference internal" href="../qcportal_reference/records/optimization.html#qcportal.optimization.record_models.OptimizationSpecification" title="qcportal.optimization.record_models.OptimizationSpecification"><code class="xref py py-class docutils literal notranslate"><span class="pre">OptimizationSpecification</span></code></a>, which in turn references the
+singlepoint QC settings inside its <code class="docutils literal notranslate"><span class="pre">qc_specification</span></code>. See <a class="reference internal" href="singlepoint.html#singlepoint-specification"><span class="std std-ref">Singlepoint Specification (QCSpecification)</span></a> and
+<a class="reference internal" href="optimization.html#optimization-specification"><span class="std std-ref">Optimization Specification</span></a> for more.</p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>Every field of <a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.TorsiondriveKeywords" title="qcportal.torsiondrive.record_models.TorsiondriveKeywords"><code class="xref py py-class docutils literal notranslate"><span class="pre">TorsiondriveKeywords</span></code></a> has a default,
+so <code class="docutils literal notranslate"><span class="pre">TorsiondriveKeywords()</span></code> is valid and describes no scan at all. That is deliberate: in a
+<a class="reference internal" href="#torsiondrive-dataset"><span class="std std-ref">torsiondrive dataset</span></a> the keywords are normally left empty in the
+specification and supplied per entry instead, because <code class="docutils literal notranslate"><span class="pre">dihedrals</span></code> refers to atom indices that
+differ from molecule to molecule. See <a class="reference internal" href="#torsiondrive-dataset-keywords"><span class="std std-ref">How entry and specification keywords are combined</span></a>.</p>
+<p>When submitting a single record with <a class="reference internal" href="../qcportal_reference/clients.html#qcportal.client.PortalClient.add_torsiondrives" title="qcportal.client.PortalClient.add_torsiondrives"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_torsiondrives()</span></code></a>
+there are no entries, so the keywords must be given here.</p>
+</div>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Basic TorsiondriveSpecification with a single dihedral</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" for="sd-tab-item-0">
+PYTHON</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
+<div class="highlight-py3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.torsiondrive</span><span class="w"> </span><span class="kn">import</span> <span class="n">TorsiondriveSpecification</span><span class="p">,</span> <span class="n">TorsiondriveKeywords</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.optimization</span><span class="w"> </span><span class="kn">import</span> <span class="n">OptimizationSpecification</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.singlepoint</span><span class="w"> </span><span class="kn">import</span> <span class="n">QCSpecification</span>
+
+<span class="n">td_spec</span> <span class="o">=</span> <span class="n">TorsiondriveSpecification</span><span class="p">(</span>
+    <span class="n">program</span><span class="o">=</span><span class="s2">"torsiondrive"</span><span class="p">,</span>
+    <span class="n">optimization_specification</span><span class="o">=</span><span class="n">OptimizationSpecification</span><span class="p">(</span>
+        <span class="n">program</span><span class="o">=</span><span class="s2">"geometric"</span><span class="p">,</span>
+        <span class="n">qc_specification</span><span class="o">=</span><span class="n">QCSpecification</span><span class="p">(</span><span class="n">program</span><span class="o">=</span><span class="s2">"psi4"</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"b3lyp"</span><span class="p">,</span> <span class="n">basis</span><span class="o">=</span><span class="s2">"def2-svp"</span><span class="p">,</span> <span class="n">driver</span><span class="o">=</span><span class="s2">"deferred"</span><span class="p">),</span>
+    <span class="p">),</span>
+    <span class="n">keywords</span><span class="o">=</span><span class="n">TorsiondriveKeywords</span><span class="p">(</span>
+        <span class="n">dihedrals</span><span class="o">=</span><span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)],</span>
+        <span class="n">grid_spacing</span><span class="o">=</span><span class="p">[</span><span class="mi">15</span><span class="p">],</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Multiple dihedrals with different spacings and ranges</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-1" name="sd-tab-set-1" type="radio">
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" for="sd-tab-item-1">
+PYTHON</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
+<div class="highlight-py3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.torsiondrive</span><span class="w"> </span><span class="kn">import</span> <span class="n">TorsiondriveSpecification</span><span class="p">,</span> <span class="n">TorsiondriveKeywords</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.optimization</span><span class="w"> </span><span class="kn">import</span> <span class="n">OptimizationSpecification</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.singlepoint</span><span class="w"> </span><span class="kn">import</span> <span class="n">QCSpecification</span>
+
+<span class="n">td_spec</span> <span class="o">=</span> <span class="n">TorsiondriveSpecification</span><span class="p">(</span>
+    <span class="n">program</span><span class="o">=</span><span class="s2">"torsiondrive"</span><span class="p">,</span>
+    <span class="n">optimization_specification</span><span class="o">=</span><span class="n">OptimizationSpecification</span><span class="p">(</span>
+        <span class="n">program</span><span class="o">=</span><span class="s2">"geometric"</span><span class="p">,</span>
+        <span class="n">qc_specification</span><span class="o">=</span><span class="n">QCSpecification</span><span class="p">(</span><span class="n">program</span><span class="o">=</span><span class="s2">"psi4"</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"wb97x-d"</span><span class="p">,</span> <span class="n">basis</span><span class="o">=</span><span class="s2">"def2-tzvp"</span><span class="p">,</span> <span class="n">driver</span><span class="o">=</span><span class="s2">"deferred"</span><span class="p">),</span>
+    <span class="p">),</span>
+    <span class="n">keywords</span><span class="o">=</span><span class="n">TorsiondriveKeywords</span><span class="p">(</span>
+        <span class="n">dihedrals</span><span class="o">=</span><span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)],</span>
+        <span class="n">grid_spacing</span><span class="o">=</span><span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="mi">30</span><span class="p">],</span>
+        <span class="n">dihedral_ranges</span><span class="o">=</span><span class="p">[(</span><span class="o">-</span><span class="mi">180</span><span class="p">,</span> <span class="mi">180</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">120</span><span class="p">,</span> <span class="mi">120</span><span class="p">)],</span>
+        <span class="n">energy_upper_limit</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details></section>
+<section id="submitting-records">
+<span id="torsiondrive-submission"></span><h2>Submitting Records<a class="headerlink" href="#submitting-records" title="Link to this heading">#</a></h2>
+<p>Torsiondrive records can be submitted using a client via the <a class="reference internal" href="../qcportal_reference/clients.html#qcportal.client.PortalClient.add_torsiondrives" title="qcportal.client.PortalClient.add_torsiondrives"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_torsiondrives()</span></code></a> method.
+This method takes the following key information:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">initial_molecules</span></code> - A list of lists of molecules. Each torsiondrive may start from multiple initial molecules,
+so pass a nested list (one inner list per record).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">program</span></code> - The torsiondrive program (use <code class="docutils literal notranslate"><span class="pre">&quot;torsiondrive&quot;</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">optimization_specification</span></code> - The optimization setup for each grid point (see <a class="reference internal" href="#torsiondrive-specification"><span class="std std-ref">Torsiondrive Specification</span></a>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">keywords</span></code> - The torsiondrive dihedral scan definition and options</p></li>
+</ul>
+<p>See <a class="reference internal" href="../record_submission.html"><span class="doc">Submitting computations</span></a> for more information about other common fields such as compute tag and priority.</p>
+</section>
+<section id="client-examples">
+<h2>Client Examples<a class="headerlink" href="#client-examples" title="Link to this heading">#</a></h2>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Obtain a single torsiondrive record by ID</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-2" name="sd-tab-set-2" type="radio">
+<label aria-controls="sd-tab-item-2-content" class="sd-tab-label" for="sd-tab-item-2">
+PYTHON</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
+<div class="highlight-py3 notranslate"><div class="highlight"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_torsiondrives</span><span class="p">(</span><span class="mi">123</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Obtain multiple torsiondrive records by ID</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-3" name="sd-tab-set-3" type="radio">
+<label aria-controls="sd-tab-item-3-content" class="sd-tab-label" for="sd-tab-item-3">
+PYTHON</label><div class="sd-tab-content docutils" id="sd-tab-item-3-content">
+<div class="highlight-py3 notranslate"><div class="highlight"><pre><span></span><span class="n">r_lst</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_torsiondrives</span><span class="p">([</span><span class="mi">123</span><span class="p">,</span> <span class="mi">456</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Include child optimizations and their data during fetch</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-4" name="sd-tab-set-4" type="radio">
+<label aria-controls="sd-tab-item-4-content" class="sd-tab-label" for="sd-tab-item-4">
+PYTHON</label><div class="sd-tab-content docutils" id="sd-tab-item-4-content">
+<div class="highlight-py3 notranslate"><div class="highlight"><pre><span></span><span class="n">r</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get_torsiondrives</span><span class="p">(</span><span class="mi">123</span><span class="p">,</span> <span class="n">include</span><span class="o">=</span><span class="p">[</span><span class="s2">"optimizations"</span><span class="p">,</span> <span class="s2">"**"</span><span class="p">])</span>  <span class="c1"># include full child data</span>
+<span class="c1"># Access optimizations via a mapping from grid keys (tuples) to lists of OptimizationRecord</span>
+<span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">opt_list</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">optimizations</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">[</span><span class="n">opt</span><span class="o">.</span><span class="n">id</span> <span class="k">for</span> <span class="n">opt</span> <span class="ow">in</span> <span class="n">opt_list</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Query torsiondrives by QC method/basis and include optimizations</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-5" name="sd-tab-set-5" type="radio">
+<label aria-controls="sd-tab-item-5-content" class="sd-tab-label" for="sd-tab-item-5">
+PYTHON</label><div class="sd-tab-content docutils" id="sd-tab-item-5-content">
+<div class="highlight-py3 notranslate"><div class="highlight"><pre><span></span><span class="n">r_iter</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">query_torsiondrives</span><span class="p">(</span><span class="n">qc_method</span><span class="o">=</span><span class="s1">'b3lyp'</span><span class="p">,</span> <span class="n">qc_basis</span><span class="o">=</span><span class="s1">'def2-svp'</span><span class="p">,</span> <span class="n">include</span><span class="o">=</span><span class="p">[</span><span class="s1">'optimizations'</span><span class="p">])</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">r_iter</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">optimizations</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Submit torsiondrives with two different starting geometries</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-6" name="sd-tab-set-6" type="radio">
+<label aria-controls="sd-tab-item-6-content" class="sd-tab-label" for="sd-tab-item-6">
+PYTHON</label><div class="sd-tab-content docutils" id="sd-tab-item-6-content">
+<div class="highlight-py3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.torsiondrive</span><span class="w"> </span><span class="kn">import</span> <span class="n">TorsiondriveSpecification</span><span class="p">,</span> <span class="n">TorsiondriveKeywords</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.optimization</span><span class="w"> </span><span class="kn">import</span> <span class="n">OptimizationSpecification</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.singlepoint</span><span class="w"> </span><span class="kn">import</span> <span class="n">QCSpecification</span>
+
+<span class="n">td_spec</span> <span class="o">=</span> <span class="n">TorsiondriveSpecification</span><span class="p">(</span>
+    <span class="n">program</span><span class="o">=</span><span class="s1">'torsiondrive'</span><span class="p">,</span>
+    <span class="n">optimization_specification</span><span class="o">=</span><span class="n">OptimizationSpecification</span><span class="p">(</span>
+        <span class="n">program</span><span class="o">=</span><span class="s1">'geometric'</span><span class="p">,</span>
+        <span class="n">qc_specification</span><span class="o">=</span><span class="n">QCSpecification</span><span class="p">(</span><span class="n">program</span><span class="o">=</span><span class="s1">'psi4'</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'b3lyp'</span><span class="p">,</span> <span class="n">basis</span><span class="o">=</span><span class="s1">'def2-svp'</span><span class="p">,</span> <span class="n">driver</span><span class="o">=</span><span class="s1">'deferred'</span><span class="p">),</span>
+    <span class="p">),</span>
+    <span class="n">keywords</span><span class="o">=</span><span class="n">TorsiondriveKeywords</span><span class="p">(</span>
+        <span class="n">dihedrals</span><span class="o">=</span><span class="p">[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">)],</span>
+        <span class="n">grid_spacing</span><span class="o">=</span><span class="p">[</span><span class="mi">15</span><span class="p">],</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="c1"># Two initial conformers for a single torsiondrive</span>
+<span class="n">meta</span><span class="p">,</span> <span class="n">ids</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">add_torsiondrives</span><span class="p">(</span>
+    <span class="n">initial_molecules</span><span class="o">=</span><span class="p">[[</span><span class="n">mol_conf1</span><span class="p">,</span> <span class="n">mol_conf2</span><span class="p">]],</span>
+    <span class="n">program</span><span class="o">=</span><span class="s1">'torsiondrive'</span><span class="p">,</span>
+    <span class="n">optimization_specification</span><span class="o">=</span><span class="n">td_spec</span><span class="o">.</span><span class="n">optimization_specification</span><span class="p">,</span>
+    <span class="n">keywords</span><span class="o">=</span><span class="n">td_spec</span><span class="o">.</span><span class="n">keywords</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details></section>
+<section id="working-with-results">
+<h2>Working with Results<a class="headerlink" href="#working-with-results" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Access the starting molecules via <a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.TorsiondriveRecord.initial_molecules" title="qcportal.torsiondrive.record_models.TorsiondriveRecord.initial_molecules"><code class="xref py py-attr docutils literal notranslate"><span class="pre">initial_molecules</span></code></a>.</p></li>
+<li><p>Access all optimizations per grid point via <a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.TorsiondriveRecord.optimizations" title="qcportal.torsiondrive.record_models.TorsiondriveRecord.optimizations"><code class="xref py py-attr docutils literal notranslate"><span class="pre">optimizations</span></code></a>.</p></li>
+<li><p>Access the lowest-energy optimization per grid point via
+<a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.TorsiondriveRecord.minimum_optimizations" title="qcportal.torsiondrive.record_models.TorsiondriveRecord.minimum_optimizations"><code class="xref py py-attr docutils literal notranslate"><span class="pre">minimum_optimizations</span></code></a>.</p></li>
+<li><p>Get a simple map of final energies via <a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.TorsiondriveRecord.final_energies" title="qcportal.torsiondrive.record_models.TorsiondriveRecord.final_energies"><code class="xref py py-attr docutils literal notranslate"><span class="pre">final_energies</span></code></a>.</p></li>
+</ul>
+<p>When writing/reading keys (for example, when working with serialized data), use
+<a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.serialize_key" title="qcportal.torsiondrive.record_models.serialize_key"><code class="xref py py-func docutils literal notranslate"><span class="pre">serialize_key()</span></code></a> and
+<a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.deserialize_key" title="qcportal.torsiondrive.record_models.deserialize_key"><code class="xref py py-func docutils literal notranslate"><span class="pre">deserialize_key()</span></code></a>.</p>
+</section>
+<section id="torsiondrive-datasets">
+<span id="torsiondrive-dataset"></span><h2>Torsiondrive Datasets<a class="headerlink" href="#torsiondrive-datasets" title="Link to this heading">#</a></h2>
+<p>Torsiondrive <a class="reference internal" href="../../overview/glossary.html#glossary-dataset"><span class="std std-ref">datasets</span></a> are collections of torsiondrive records.
+<a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.dataset_models.TorsiondriveDatasetEntry" title="qcportal.torsiondrive.dataset_models.TorsiondriveDatasetEntry"><code class="xref py py-class docutils literal notranslate"><span class="pre">Entries</span></code></a> contain one or more
+initial molecules, and the
+<a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.dataset_models.TorsiondriveDatasetSpecification" title="qcportal.torsiondrive.dataset_models.TorsiondriveDatasetSpecification"><code class="xref py py-class docutils literal notranslate"><span class="pre">dataset</span> <span class="pre">specifications</span></code></a>
+wrap a <a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.TorsiondriveSpecification" title="qcportal.torsiondrive.record_models.TorsiondriveSpecification"><code class="xref py py-class docutils literal notranslate"><span class="pre">TorsiondriveSpecification</span></code></a>.</p>
+<p>Torsiondrive datasets differ from the other dataset types in one important way. For most dataset
+types the specification is self-contained and the entry supplies only the molecule. Here, the
+scan definition itself - which dihedral to drive - depends on the atom indices of the particular
+molecule, and those differ from entry to entry. So a torsiondrive entry carries keywords of its
+own, and the two are combined when records are created.</p>
+<p>An entry has two keyword fields in addition to its molecules:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">additional_keywords</span></code> - merged into the specification’s torsiondrive
+<a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.TorsiondriveKeywords" title="qcportal.torsiondrive.record_models.TorsiondriveKeywords"><code class="xref py py-class docutils literal notranslate"><span class="pre">TorsiondriveKeywords</span></code></a>. This is where <code class="docutils literal notranslate"><span class="pre">dihedrals</span></code>
+and <code class="docutils literal notranslate"><span class="pre">grid_spacing</span></code> normally live</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">additional_optimization_keywords</span></code> - merged into the specification’s
+<code class="docutils literal notranslate"><span class="pre">optimization_specification.keywords</span></code></p></li>
+</ul>
+<p>See <a class="reference internal" href="../datasets/index.html"><span class="doc">Datasets</span></a> for general dataset operations and advanced usage.</p>
+<section id="how-entry-and-specification-keywords-are-combined">
+<span id="torsiondrive-dataset-keywords"></span><h3>How entry and specification keywords are combined<a class="headerlink" href="#how-entry-and-specification-keywords-are-combined" title="Link to this heading">#</a></h3>
+<p>When a dataset is <a class="reference internal" href="../datasets/creating.html#dataset-submission"><span class="std std-ref">submitted</span></a>, the server builds one torsiondrive
+specification for each (entry, specification) pair by taking the dataset specification and
+updating it from the entry:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Specification field</p></th>
+<th class="head"><p>Updated from the entry’s</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">keywords</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">additional_keywords</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">optimization_specification.keywords</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">additional_optimization_keywords</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The merge is a plain dictionary update, one level deep. A key present in the entry replaces that
+key in the specification outright; keys the entry does not mention are left as they were. Values
+are not combined element-wise - an entry that sets <code class="docutils literal notranslate"><span class="pre">grid_spacing</span></code> replaces the whole list, it
+does not append to it.</p>
+<p>Nothing else in the specification is affected. The <code class="docutils literal notranslate"><span class="pre">optimization_specification</span></code>’s <code class="docutils literal notranslate"><span class="pre">program</span></code>,
+<code class="docutils literal notranslate"><span class="pre">qc_specification</span></code>, and <code class="docutils literal notranslate"><span class="pre">protocols</span></code> come from the dataset specification alone and cannot be
+varied per entry.</p>
+<p>Because <code class="docutils literal notranslate"><span class="pre">dihedrals</span></code> is molecule-specific, the usual arrangement is:</p>
+<ul class="simple">
+<li><p><strong>The dataset specification</strong> holds the level of theory - the optimization program, the QC
+program, method, and basis - and leaves <code class="docutils literal notranslate"><span class="pre">keywords</span></code> empty</p></li>
+<li><p><strong>Each entry</strong> holds that molecule’s <code class="docutils literal notranslate"><span class="pre">dihedrals</span></code> and <code class="docutils literal notranslate"><span class="pre">grid_spacing</span></code></p></li>
+</ul>
+<p>Both halves are still ordinary keyword dictionaries, though, so anything that genuinely is common
+to the whole dataset can go in the specification instead and be inherited by every entry. Settings
+that are common to most entries but not all can be put in the specification and overridden by the
+handful of entries that differ. The examples below show each arrangement.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p><code class="docutils literal notranslate"><span class="pre">additional_keywords</span></code> is stored as an unvalidated dictionary on the entry. It is only checked
+against <a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.TorsiondriveKeywords" title="qcportal.torsiondrive.record_models.TorsiondriveKeywords"><code class="xref py py-class docutils literal notranslate"><span class="pre">TorsiondriveKeywords</span></code></a>, which forbids unknown
+fields, at the point where the merged specification is built - that is, on
+<a class="reference internal" href="../datasets/creating.html#dataset-submission"><span class="std std-ref">submission</span></a>, not when the entry is added.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-7" name="sd-tab-set-7" type="radio">
+<label aria-controls="sd-tab-item-7-content" class="sd-tab-label" for="sd-tab-item-7">
+PYTHON</label><div class="sd-tab-content docutils" id="sd-tab-item-7-content">
+<div class="highlight-py3 notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Note the typo - 'grid_spacings'. This is accepted without complaint</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ds</span><span class="o">.</span><span class="n">add_entry</span><span class="p">(</span><span class="s2">"butane"</span><span class="p">,</span> <span class="p">[</span><span class="n">butane_conf1</span><span class="p">],</span> <span class="n">additional_keywords</span><span class="o">=</span><span class="p">{</span><span class="s2">"grid_spacings"</span><span class="p">:</span> <span class="p">[</span><span class="mi">15</span><span class="p">]})</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Because that validation failure happens inside the server, it does not come back as a friendly
+message - on a server with the default <code class="docutils literal notranslate"><span class="pre">hide_internal_errors</span></code> setting you will get an internal
+server error and an error ID rather than the name of the offending key. If a submission fails for
+no apparent reason, check the spelling of the keys in your entries against the field names of
+<a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#qcportal.torsiondrive.record_models.TorsiondriveKeywords" title="qcportal.torsiondrive.record_models.TorsiondriveKeywords"><code class="xref py py-class docutils literal notranslate"><span class="pre">TorsiondriveKeywords</span></code></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">additional_optimization_keywords</span></code> is not checked this way, since
+<code class="docutils literal notranslate"><span class="pre">OptimizationSpecification.keywords</span></code> is an open dictionary passed through to the optimization
+program. A misspelled key there is silently ignored, or rejected later by the optimizer itself.</p>
+</div>
+</section>
+</section>
+<section id="dataset-examples">
+<h2>Dataset Examples<a class="headerlink" href="#dataset-examples" title="Link to this heading">#</a></h2>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Create a torsiondrive dataset</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-8" name="sd-tab-set-8" type="radio">
+<label aria-controls="sd-tab-item-8-content" class="sd-tab-label" for="sd-tab-item-8">
+PYTHON</label><div class="sd-tab-content docutils" id="sd-tab-item-8-content">
+<div class="highlight-py3 notranslate"><div class="highlight"><pre><span></span><span class="n">ds</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">add_dataset</span><span class="p">(</span><span class="s2">"torsiondrive"</span><span class="p">,</span> <span class="s2">"Torsion Scan Dataset"</span><span class="p">,</span> <span class="s2">"A demonstration torsiondrive dataset"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Add a specification with empty keywords (the usual case)</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">The specification carries the level of theory only. <code class="docutils literal notranslate"><span class="pre">keywords</span></code> is left at its default, so
+every field of the scan definition comes from the entries.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-9" name="sd-tab-set-9" type="radio">
+<label aria-controls="sd-tab-item-9-content" class="sd-tab-label" for="sd-tab-item-9">
+PYTHON</label><div class="sd-tab-content docutils" id="sd-tab-item-9-content">
+<div class="highlight-py3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.torsiondrive</span><span class="w"> </span><span class="kn">import</span> <span class="n">TorsiondriveSpecification</span><span class="p">,</span> <span class="n">TorsiondriveKeywords</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.optimization</span><span class="w"> </span><span class="kn">import</span> <span class="n">OptimizationSpecification</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.singlepoint</span><span class="w"> </span><span class="kn">import</span> <span class="n">QCSpecification</span>
+
+<span class="n">td_spec</span> <span class="o">=</span> <span class="n">TorsiondriveSpecification</span><span class="p">(</span>
+    <span class="n">program</span><span class="o">=</span><span class="s2">"torsiondrive"</span><span class="p">,</span>
+    <span class="n">optimization_specification</span><span class="o">=</span><span class="n">OptimizationSpecification</span><span class="p">(</span>
+        <span class="n">program</span><span class="o">=</span><span class="s2">"geometric"</span><span class="p">,</span>
+        <span class="n">qc_specification</span><span class="o">=</span><span class="n">QCSpecification</span><span class="p">(</span><span class="n">program</span><span class="o">=</span><span class="s2">"psi4"</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"b3lyp"</span><span class="p">,</span> <span class="n">basis</span><span class="o">=</span><span class="s2">"def2-svp"</span><span class="p">,</span> <span class="n">driver</span><span class="o">=</span><span class="s2">"deferred"</span><span class="p">),</span>
+    <span class="p">),</span>
+    <span class="n">keywords</span><span class="o">=</span><span class="n">TorsiondriveKeywords</span><span class="p">(),</span>
+<span class="p">)</span>
+
+<span class="n">ds</span><span class="o">.</span><span class="n">add_specification</span><span class="p">(</span><span class="s2">"td-geometric/psi4-b3lyp-def2-svp"</span><span class="p">,</span> <span class="n">td_spec</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Add entries with per-entry dihedrals and grid spacing</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">Each entry drives a different dihedral, given as atom indices into that entry’s own molecules.
+This is the reason the scan definition lives on the entry rather than the specification.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-10" name="sd-tab-set-10" type="radio">
+<label aria-controls="sd-tab-item-10-content" class="sd-tab-label" for="sd-tab-item-10">
+PYTHON</label><div class="sd-tab-content docutils" id="sd-tab-item-10-content">
+<div class="highlight-py3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># The central C-C torsion of butane, and the C-C torsion of ethane -</span>
+<span class="c1"># different atom indices in each molecule</span>
+<span class="n">ds</span><span class="o">.</span><span class="n">add_entry</span><span class="p">(</span>
+    <span class="s2">"butane"</span><span class="p">,</span>
+    <span class="p">[</span><span class="n">butane_conf1</span><span class="p">,</span> <span class="n">butane_conf2</span><span class="p">],</span>
+    <span class="n">additional_keywords</span><span class="o">=</span><span class="p">{</span><span class="s2">"dihedrals"</span><span class="p">:</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)],</span> <span class="s2">"grid_spacing"</span><span class="p">:</span> <span class="p">[</span><span class="mi">15</span><span class="p">]},</span>
+<span class="p">)</span>
+
+<span class="n">ds</span><span class="o">.</span><span class="n">add_entry</span><span class="p">(</span>
+    <span class="s2">"ethane"</span><span class="p">,</span>
+    <span class="p">[</span><span class="n">ethane_conf</span><span class="p">],</span>
+    <span class="n">additional_keywords</span><span class="o">=</span><span class="p">{</span><span class="s2">"dihedrals"</span><span class="p">:</span> <span class="p">[(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)],</span> <span class="s2">"grid_spacing"</span><span class="p">:</span> <span class="p">[</span><span class="mi">15</span><span class="p">]},</span>
+<span class="p">)</span>
+
+<span class="n">ds</span><span class="o">.</span><span class="n">submit</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Add many entries at once, building the entry objects directly</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-11" name="sd-tab-set-11" type="radio">
+<label aria-controls="sd-tab-item-11-content" class="sd-tab-label" for="sd-tab-item-11">
+PYTHON</label><div class="sd-tab-content docutils" id="sd-tab-item-11-content">
+<div class="highlight-py3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.torsiondrive</span><span class="w"> </span><span class="kn">import</span> <span class="n">TorsiondriveDatasetNewEntry</span>
+
+<span class="c1"># Molecules and the dihedral to drive in each, worked out beforehand</span>
+<span class="n">to_scan</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"butane"</span><span class="p">,</span> <span class="p">[</span><span class="n">butane_conf1</span><span class="p">,</span> <span class="n">butane_conf2</span><span class="p">],</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)),</span>
+    <span class="p">(</span><span class="s2">"ethane"</span><span class="p">,</span> <span class="p">[</span><span class="n">ethane_conf</span><span class="p">],</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+    <span class="p">(</span><span class="s2">"propane"</span><span class="p">,</span> <span class="p">[</span><span class="n">propane_conf</span><span class="p">],</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">6</span><span class="p">)),</span>
+<span class="p">]</span>
+
+<span class="n">entries</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">TorsiondriveDatasetNewEntry</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+        <span class="n">initial_molecules</span><span class="o">=</span><span class="n">mols</span><span class="p">,</span>
+        <span class="n">additional_keywords</span><span class="o">=</span><span class="p">{</span><span class="s2">"dihedrals"</span><span class="p">:</span> <span class="p">[</span><span class="n">dihedral</span><span class="p">],</span> <span class="s2">"grid_spacing"</span><span class="p">:</span> <span class="p">[</span><span class="mi">15</span><span class="p">]},</span>
+    <span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">mols</span><span class="p">,</span> <span class="n">dihedral</span> <span class="ow">in</span> <span class="n">to_scan</span>
+<span class="p">]</span>
+
+<span class="c1"># Efficiently add all entries in a single call</span>
+<span class="n">ds</span><span class="o">.</span><span class="n">add_entries</span><span class="p">(</span><span class="n">entries</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Put shared keywords in the specification instead</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">Options that are the same for every entry can go in the specification, where they only have to
+be written once. Here the spacing and range are shared, and the entries supply only
+<code class="docutils literal notranslate"><span class="pre">dihedrals</span></code>.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-12" name="sd-tab-set-12" type="radio">
+<label aria-controls="sd-tab-item-12-content" class="sd-tab-label" for="sd-tab-item-12">
+PYTHON</label><div class="sd-tab-content docutils" id="sd-tab-item-12-content">
+<div class="highlight-py3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.torsiondrive</span><span class="w"> </span><span class="kn">import</span> <span class="n">TorsiondriveSpecification</span><span class="p">,</span> <span class="n">TorsiondriveKeywords</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.optimization</span><span class="w"> </span><span class="kn">import</span> <span class="n">OptimizationSpecification</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qcportal.singlepoint</span><span class="w"> </span><span class="kn">import</span> <span class="n">QCSpecification</span>
+
+<span class="n">td_spec</span> <span class="o">=</span> <span class="n">TorsiondriveSpecification</span><span class="p">(</span>
+    <span class="n">program</span><span class="o">=</span><span class="s2">"torsiondrive"</span><span class="p">,</span>
+    <span class="n">optimization_specification</span><span class="o">=</span><span class="n">OptimizationSpecification</span><span class="p">(</span>
+        <span class="n">program</span><span class="o">=</span><span class="s2">"geometric"</span><span class="p">,</span>
+        <span class="n">qc_specification</span><span class="o">=</span><span class="n">QCSpecification</span><span class="p">(</span><span class="n">program</span><span class="o">=</span><span class="s2">"psi4"</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"b3lyp"</span><span class="p">,</span> <span class="n">basis</span><span class="o">=</span><span class="s2">"def2-svp"</span><span class="p">,</span> <span class="n">driver</span><span class="o">=</span><span class="s2">"deferred"</span><span class="p">),</span>
+    <span class="p">),</span>
+    <span class="n">keywords</span><span class="o">=</span><span class="n">TorsiondriveKeywords</span><span class="p">(</span>
+        <span class="n">grid_spacing</span><span class="o">=</span><span class="p">[</span><span class="mi">15</span><span class="p">],</span>
+        <span class="n">dihedral_ranges</span><span class="o">=</span><span class="p">[(</span><span class="o">-</span><span class="mi">165</span><span class="p">,</span> <span class="mi">180</span><span class="p">)],</span>
+        <span class="n">energy_upper_limit</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
+    <span class="p">),</span>
+<span class="p">)</span>
+
+<span class="n">ds</span><span class="o">.</span><span class="n">add_specification</span><span class="p">(</span><span class="s2">"coarse"</span><span class="p">,</span> <span class="n">td_spec</span><span class="p">)</span>
+
+<span class="c1"># Entries only need to say which dihedral to drive</span>
+<span class="n">ds</span><span class="o">.</span><span class="n">add_entry</span><span class="p">(</span><span class="s2">"butane"</span><span class="p">,</span> <span class="p">[</span><span class="n">butane_conf1</span><span class="p">],</span> <span class="n">additional_keywords</span><span class="o">=</span><span class="p">{</span><span class="s2">"dihedrals"</span><span class="p">:</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)]})</span>
+<span class="n">ds</span><span class="o">.</span><span class="n">add_entry</span><span class="p">(</span><span class="s2">"ethane"</span><span class="p">,</span> <span class="p">[</span><span class="n">ethane_conf</span><span class="p">],</span> <span class="n">additional_keywords</span><span class="o">=</span><span class="p">{</span><span class="s2">"dihedrals"</span><span class="p">:</span> <span class="p">[(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)]})</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Override a specification keyword for one entry</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">An entry’s <code class="docutils literal notranslate"><span class="pre">additional_keywords</span></code> replaces matching keys and leaves the rest alone, so a single
+entry can deviate from the dataset-wide settings. With the <code class="docutils literal notranslate"><span class="pre">&quot;coarse&quot;</span></code> specification above:</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-13" name="sd-tab-set-13" type="radio">
+<label aria-controls="sd-tab-item-13-content" class="sd-tab-label" for="sd-tab-item-13">
+PYTHON</label><div class="sd-tab-content docutils" id="sd-tab-item-13-content">
+<div class="highlight-py3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Uses the specification's grid_spacing of 15</span>
+<span class="n">ds</span><span class="o">.</span><span class="n">add_entry</span><span class="p">(</span><span class="s2">"butane"</span><span class="p">,</span> <span class="p">[</span><span class="n">butane_conf1</span><span class="p">],</span> <span class="n">additional_keywords</span><span class="o">=</span><span class="p">{</span><span class="s2">"dihedrals"</span><span class="p">:</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)]})</span>
+
+<span class="c1"># Scanned more finely, but still inherits dihedral_ranges and energy_upper_limit</span>
+<span class="n">ds</span><span class="o">.</span><span class="n">add_entry</span><span class="p">(</span>
+    <span class="s2">"butane_fine"</span><span class="p">,</span>
+    <span class="p">[</span><span class="n">butane_conf1</span><span class="p">],</span>
+    <span class="n">additional_keywords</span><span class="o">=</span><span class="p">{</span><span class="s2">"dihedrals"</span><span class="p">:</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)],</span> <span class="s2">"grid_spacing"</span><span class="p">:</span> <span class="p">[</span><span class="mi">5</span><span class="p">]},</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p class="sd-card-text">The record created for <code class="docutils literal notranslate"><span class="pre">butane_fine</span></code> gets <code class="docutils literal notranslate"><span class="pre">grid_spacing=[5]</span></code>,
+<code class="docutils literal notranslate"><span class="pre">dihedral_ranges=[(-165,</span> <span class="pre">180)]</span></code>, and <code class="docutils literal notranslate"><span class="pre">energy_upper_limit=0.05</span></code>.</p>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Pass keywords through to the optimizer per entry</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text"><code class="docutils literal notranslate"><span class="pre">additional_optimization_keywords</span></code> is merged into <code class="docutils literal notranslate"><span class="pre">optimization_specification.keywords</span></code> the
+same way, which is useful when one awkward molecule needs different optimizer settings.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-14" name="sd-tab-set-14" type="radio">
+<label aria-controls="sd-tab-item-14-content" class="sd-tab-label" for="sd-tab-item-14">
+PYTHON</label><div class="sd-tab-content docutils" id="sd-tab-item-14-content">
+<div class="highlight-py3 notranslate"><div class="highlight"><pre><span></span><span class="n">td_spec</span> <span class="o">=</span> <span class="n">TorsiondriveSpecification</span><span class="p">(</span>
+    <span class="n">program</span><span class="o">=</span><span class="s2">"torsiondrive"</span><span class="p">,</span>
+    <span class="n">optimization_specification</span><span class="o">=</span><span class="n">OptimizationSpecification</span><span class="p">(</span>
+        <span class="n">program</span><span class="o">=</span><span class="s2">"geometric"</span><span class="p">,</span>
+        <span class="n">qc_specification</span><span class="o">=</span><span class="n">QCSpecification</span><span class="p">(</span><span class="n">program</span><span class="o">=</span><span class="s2">"psi4"</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"b3lyp"</span><span class="p">,</span> <span class="n">basis</span><span class="o">=</span><span class="s2">"def2-svp"</span><span class="p">,</span> <span class="n">driver</span><span class="o">=</span><span class="s2">"deferred"</span><span class="p">),</span>
+        <span class="n">keywords</span><span class="o">=</span><span class="p">{</span><span class="s2">"maxiter"</span><span class="p">:</span> <span class="mi">200</span><span class="p">},</span>
+    <span class="p">),</span>
+    <span class="n">keywords</span><span class="o">=</span><span class="n">TorsiondriveKeywords</span><span class="p">(</span><span class="n">grid_spacing</span><span class="o">=</span><span class="p">[</span><span class="mi">15</span><span class="p">]),</span>
+<span class="p">)</span>
+
+<span class="n">ds</span><span class="o">.</span><span class="n">add_specification</span><span class="p">(</span><span class="s2">"default"</span><span class="p">,</span> <span class="n">td_spec</span><span class="p">)</span>
+
+<span class="c1"># Inherits maxiter=200</span>
+<span class="n">ds</span><span class="o">.</span><span class="n">add_entry</span><span class="p">(</span><span class="s2">"butane"</span><span class="p">,</span> <span class="p">[</span><span class="n">butane_conf1</span><span class="p">],</span> <span class="n">additional_keywords</span><span class="o">=</span><span class="p">{</span><span class="s2">"dihedrals"</span><span class="p">:</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)]})</span>
+
+<span class="c1"># Overrides maxiter and adds another optimizer keyword</span>
+<span class="n">ds</span><span class="o">.</span><span class="n">add_entry</span><span class="p">(</span>
+    <span class="s2">"stubborn_molecule"</span><span class="p">,</span>
+    <span class="p">[</span><span class="n">stubborn_conf</span><span class="p">],</span>
+    <span class="n">additional_keywords</span><span class="o">=</span><span class="p">{</span><span class="s2">"dihedrals"</span><span class="p">:</span> <span class="p">[(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">)]},</span>
+    <span class="n">additional_optimization_keywords</span><span class="o">=</span><span class="p">{</span><span class="s2">"maxiter"</span><span class="p">:</span> <span class="mi">500</span><span class="p">,</span> <span class="s2">"coordsys"</span><span class="p">:</span> <span class="s2">"dlc"</span><span class="p">},</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p class="sd-card-text">The record for <code class="docutils literal notranslate"><span class="pre">stubborn_molecule</span></code> is optimized with
+<code class="docutils literal notranslate"><span class="pre">keywords={&quot;maxiter&quot;:</span> <span class="pre">500,</span> <span class="pre">&quot;coordsys&quot;:</span> <span class="pre">&quot;dlc&quot;}</span></code> - <code class="docutils literal notranslate"><span class="pre">maxiter</span></code> replaced, <code class="docutils literal notranslate"><span class="pre">coordsys</span></code> added.</p>
+</div>
+</details></section>
+<section id="notes-and-tips">
+<h2>Notes and Tips<a class="headerlink" href="#notes-and-tips" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Each grid point corresponds to a full <a class="reference internal" href="optimization.html#optimization-record"><span class="std std-ref">optimization record</span></a>.
+You can access trajectory information and final structures/energies via those records.</p></li>
+<li><p>Torsiondrive keys represent dihedral angle positions; when serialized to strings (eg in JSON),
+use helper functions to convert to/from tuples if needed.</p></li>
+<li><p>See <a class="reference internal" href="singlepoint.html#singlepoint-specification"><span class="std std-ref">Singlepoint Specification (QCSpecification)</span></a> and <a class="reference internal" href="optimization.html#optimization-specification"><span class="std std-ref">Optimization Specification</span></a> for details on setting up the
+underlying QC and optimization parameters used at each grid point.</p></li>
+<li><p>In a dataset, <code class="docutils literal notranslate"><span class="pre">dihedrals</span></code> belongs on the entry, not the specification - see
+<a class="reference internal" href="#torsiondrive-dataset-keywords"><span class="std std-ref">How entry and specification keywords are combined</span></a>. The finished record’s <code class="docutils literal notranslate"><span class="pre">specification</span></code> shows the merged
+result, so a record’s keywords will not look identical to the dataset specification it came from.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">driver=&quot;deferred&quot;</span></code> is the conventional setting for the <code class="docutils literal notranslate"><span class="pre">qc_specification</span></code> inside an
+optimization specification, since the driver used at each step is decided by the optimizer.</p></li>
+</ul>
+</section>
+<section id="torsiondrive-qcportal-api">
+<span id="id2"></span><h2>Torsiondrive QCPortal API<a class="headerlink" href="#torsiondrive-qcportal-api" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#module-qcportal.torsiondrive.record_models" title="qcportal.torsiondrive.record_models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">Record</span> <span class="pre">models</span></code></a></p></li>
+<li><p><a class="reference internal" href="../qcportal_reference/records/torsiondrive.html#module-qcportal.torsiondrive.dataset_models" title="qcportal.torsiondrive.dataset_models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">Dataset</span> <span class="pre">models</span></code></a></p></li>
+<li><p>PortalClient methods</p>
+<ul>
+<li><p><a class="reference internal" href="../qcportal_reference/clients.html#qcportal.client.PortalClient.add_torsiondrives" title="qcportal.client.PortalClient.add_torsiondrives"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_torsiondrives()</span></code></a></p></li>
+<li><p><a class="reference internal" href="../qcportal_reference/clients.html#qcportal.client.PortalClient.get_torsiondrives" title="qcportal.client.PortalClient.get_torsiondrives"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_torsiondrives()</span></code></a></p></li>
+<li><p><a class="reference internal" href="../qcportal_reference/clients.html#qcportal.client.PortalClient.query_torsiondrives" title="qcportal.client.PortalClient.query_torsiondrives"><code class="xref py py-meth docutils literal notranslate"><span class="pre">query_torsiondrives()</span></code></a></p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="gridoptimization.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Gridoptimization calculations</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="manybody.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Manybody calculations</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#torsiondrive-records">Torsiondrive Records</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#torsiondrive-specification">Torsiondrive Specification</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#submitting-records">Submitting Records</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#client-examples">Client Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#working-with-results">Working with Results</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#torsiondrive-datasets">Torsiondrive Datasets</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-entry-and-specification-keywords-are-combined">How entry and specification keywords are combined</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dataset-examples">Dataset Examples</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#notes-and-tips">Notes and Tips</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#torsiondrive-qcportal-api">Torsiondrive QCPortal API</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../../_sources/user_guide/records/torsiondrive.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <script defer src="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+  
+
+
+
+  
+  
+  
+  
+  
+  
+  
+
+
+<div class="row h-10">
+    <div class="col-2">
+        <a href="https://molssi.org/" target="_blank" title="Go to MolSSI in a new tab">
+            <img src="../../_static/molssi_main_logo.png" class="logo__image only-light footer_logo" alt="Logo image">
+            <img src="../../_static/molssi_main_logo_inverted_white.png" class="logo__image only-dark footer_logo" alt="Logo image">
+        </a>
+    </div>
+    <div class="col-8">
+        <p> &copy; Copyright 2019-2023 <a href="https://molssi.org/">The Molecular Sciences Software Institute</a></p>
+        <p>Funded by the National Science Foundation 
+          <a href="https://nsf.gov/awardsearch/showAward?AWD_ID=1547580">OAC-1547580</a> and 
+          <a href="https://www.nsf.gov/awardsearch/showAward?AWD_ID=2136142">CHE-2136142.</a></p>
+ 
+        
+        <p class="sphinx-version">
+        Created using <a href="http://sphinx-doc.org/">Sphinx</a> 9.0.4.<br>
+        </p>
+        
+
+        <p class="theme-version">
+        Built with a customized <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
+        </p>
+
+    </div>
+    <div class="col-2">
+        <a href="https://nsf.gov/" target="_blank" title="Go to the NSF in a new tab">
+            <img src="../../_static/nsf.png" class="footer_logo" alt="The NSF">
+          </a>
+    </div>
+</div></div>
+      
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

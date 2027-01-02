@@ -1,0 +1,73 @@
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/jupyter_cache/executors/utils.py", line 58, in single_nb_execution
+    executenb(
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/nbclient/client.py", line 1323, in execute
+    return NotebookClient(nb=nb, resources=resources, km=km, **kwargs).execute()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/jupyter_core/utils/__init__.py", line 165, in wrapped
+    return loop.run_until_complete(inner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/asyncio/base_events.py", line 654, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/nbclient/client.py", line 709, in async_execute
+    await self.async_execute_cell(
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/nbclient/client.py", line 1062, in async_execute_cell
+    await self._check_raise_for_error(cell, cell_index, exec_reply)
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/nbclient/client.py", line 918, in _check_raise_for_error
+    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
+nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
+------------------
+import os
+
+import qcportal as ptl
+from qcportal.molecules import Molecule
+
+client = ptl.PortalClient("https://qcademo.molssi.org", 
+                          username=os.environ.get("QCArchiveUsername"), 
+                          password=os.environ.get("QCArchivePWD"))
+------------------
+
+
+[31m---------------------------------------------------------------------------[39m
+[31mAuthenticationFailure[39m                     Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[12][39m[32m, line 6[39m
+[32m      2[39m 
+[32m      3[39m [38;5;28;01mimport[39;00m qcportal [38;5;28;01mas[39;00m ptl
+[32m      4[39m [38;5;28;01mfrom[39;00m qcportal.molecules [38;5;28;01mimport[39;00m Molecule
+[32m      5[39m 
+[32m----> [39m[32m6[39m client = ptl.PortalClient("https://qcademo.molssi.org", 
+[32m      7[39m                           username=os.environ.get([33m"QCArchiveUsername"[39m),
+[32m      8[39m                           password=os.environ.get("QCArchivePWD"))
+
+[36mFile [39m[32m~/work/QCFractal/QCFractal/qcportal/qcportal/client.py:178[39m, in [36mPortalClient.__init__[39m[34m(self, address, username, password, verify, show_motd, api_token, cache_dir, cache_max_size)[39m
+[32m    142[39m [38;5;28;01mdef[39;00m[38;5;250m [39m[34m__init__[39m(
+[32m    143[39m     [38;5;28mself[39m,
+[32m    144[39m     address: [38;5;28mstr[39m,
+[32m   (...)[39m[32m    152[39m     cache_max_size: [38;5;28mint[39m = [32m0[39m,
+[32m    153[39m ) -> [38;5;28;01mNone[39;00m:
+[32m    154[39m [38;5;250m    [39m[33;03m"""[39;00m
+[32m    155[39m [33;03m    Parameters[39;00m
+[32m    156[39m [33;03m    ----------[39;00m
+[32m   (...)[39m[32m    175[39m [33;03m        Maximum size of the cache directory[39;00m
+[32m    176[39m [33;03m    """[39;00m
+[32m--> [39m[32m178[39m     [30;43mPortalClientBase[39;49m[30;43m.[39;49m[30;43m__init__[39;49m[30;43m([39;49m[30;43mself[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43maddress[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43musername[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mpassword[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mverify[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mshow_motd[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mapi_token[39;49m[30;43m=[39;49m[30;43mapi_token[39;49m[30;43m)[39;49m
+[32m    179[39m     [38;5;28mself[39m._logger = logging.getLogger([33m"[39m[33mPortalClient[39m[33m"[39m)
+[32m    180[39m     [38;5;28mself[39m.cache = PortalCache(address, cache_dir, cache_max_size)
+
+[36mFile [39m[32m~/work/QCFractal/QCFractal/qcportal/qcportal/client_base.py:236[39m, in [36mPortalClientBase.__init__[39m[34m(self, address, username, password, verify, show_motd, api_token, information_endpoint)[39m
+[32m    234[39m     [38;5;28mself[39m._username = username
+[32m    235[39m     [38;5;28mself[39m._password = password
+[32m--> [39m[32m236[39m     [30;43mself[39;49m[30;43m.[39;49m[30;43m_get_JWT_token[39;49m[30;43m([39;49m[30;43m)[39;49m
+[32m    237[39m [38;5;28;01melif[39;00m api_token [38;5;129;01mis[39;00m [38;5;129;01mnot[39;00m [38;5;28;01mNone[39;00m:
+[32m    238[39m     [38;5;66;03m# A static bearer credential - no login, no refresh. Just set it on the session so it[39;00m
+[32m    239[39m     [38;5;66;03m# rides on every request, exactly as the JWT access token does.[39;00m
+[32m    240[39m     [38;5;28mself[39m._api_token = api_token
+
+[36mFile [39m[32m~/work/QCFractal/QCFractal/qcportal/qcportal/client_base.py:543[39m, in [36mPortalClientBase._get_JWT_token[39m[34m(self)[39m
+[32m    541[39m     [38;5;28;01mraise[39;00m PortalRequestError([33mf[39m[33m"[39m[33mLogin failed: [39m[38;5;132;01m{[39;00mmsg[38;5;132;01m}[39;00m[33m"[39m, ret.status_code, {[33m"[39m[33mmsg[39m[33m"[39m: msg})
+[32m    542[39m [38;5;28;01melse[39;00m:
+[32m--> [39m[32m543[39m     [38;5;28;01mraise[39;00m AuthenticationFailure(_response_msg(ret))
+
+[31mAuthenticationFailure[39m: Username is empty
+
