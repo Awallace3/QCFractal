@@ -208,7 +208,8 @@ have to be changed.
 Give this executor its own tag (``compute_tags``), and submit the calculations with that tag. Otherwise, any executor or manager that
 has the program and accepts all tags (``*``) may also claim them, and run them without batches or on a node without a GPU.
 
-- **Which tasks:** Singlepoints with a program whose QCEngine harness supports batches (``default_batch_size`` greater than one).
+- **Which tasks:** Singlepoints with a program whose QCEngine harness supports batches (``default_batch_size`` greater than one),
+  or that is listed in ``in_process_programs`` (see :ref:`below <compute-manager-in-process>`).
   This requires a version of QCEngine with ``qcengine.compute_batch`` in the environment used for computation. All other tasks are
   run individually, as are all tasks in apptainer images.
 - **Batch size:** This may be larger than the default of the harness. Start with 16. Larger batches can be faster on a GPU, but
@@ -237,3 +238,33 @@ has the program and accepts all tags (``*``) may also claim them, and run them w
   therefore cause models to be loaded repeatedly. Jobs that a manager has submitted to a cluster are also ended after being
   idle, but never before ``max_process_idle_time`` (or ``parsl_max_idletime``, if that is longer) has passed. While waiting, they hold their
   nodes and GPUs, which may be charged for.
+
+
+.. _compute-manager-in-process:
+
+Keeping Psi4 loaded
+-------------------
+Psi4 does not evaluate several molecules together, but starting it takes several seconds for every calculation. With
+``in_process_programs``, each worker keeps one process in which Psi4 stays loaded, and runs one singlepoint after another in it::
+
+    executors:
+      gpu_executor:
+        type: slurm
+        workers_per_node: 1
+        in_process_programs: [psi4]
+        max_batches_per_worker: 10    # hold enough work to last until the next update
+        max_process_tasks: 100        # optional, if Psi4 leaks memory
+        ...
+
+This requires a version of QCEngine whose Psi4 harness supports it (``supports_in_process``), and does not work with apptainer
+images. The manager does not start if no environment has one. The previous section applies here as well, except for:
+
+- **Batch size:** Leave ``max_batch_size`` at 1, its default, so that each result is returned by itself. Larger batches are not
+  faster, and are lost as a whole.
+- **Updates:** ``(max_batches_per_worker - 1) * max_batch_size`` calculations should take about 1.5 times ``update_frequency``. For
+  example, with calculations of 5 seconds and updates every 30 seconds, use 10. With fewer, the manager contacts the server
+  more often, which matters if there are many managers.
+- **Memory:** Some versions of Psi4 leak memory, particularly on a GPU. ``max_process_tasks`` limits this by replacing the process,
+  which costs one start of Psi4 each time.
+- **Failures:** The process is kept after a calculation that does not converge, and replaced after an unknown error or a crash. In
+  a batch of one, the failed task is not run again.

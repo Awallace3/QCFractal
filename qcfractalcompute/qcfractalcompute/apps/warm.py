@@ -27,6 +27,7 @@ class WarmProcess:
 
         self.key = (conda_env_name, program)
         self.last_used = time.monotonic()
+        self.n_tasks = 0
 
         # Without anything to do, the process ends by itself. This gives back its memory (and GPU)
         cmd = ["python3", get_script_path("qcengine_compute.py"), "--serve", str(max_idle_time + IDLE_MARGIN)]
@@ -53,6 +54,7 @@ class WarmProcess:
         self.stderr.truncate()
 
         n_tasks = len(function_kwargs["inputs"])
+        self.n_tasks += n_tasks
 
         try:
             self.proc.stdin.write(json.dumps(function_kwargs) + "\n")
@@ -109,6 +111,7 @@ def run_warm(
     cwd: Optional[str],
     max_idle_time: float,
     function_kwargs: Dict[str, Any],
+    max_tasks: Optional[int] = None,
 ) -> List[Any]:
     """
     Run a batch in the process of this worker, starting a process if needed
@@ -118,7 +121,8 @@ def run_warm(
 
     if process is not None:
         is_idle = time.monotonic() - process.last_used > max_idle_time
-        if is_idle or process.key != (conda_env_name, program):
+        is_used_up = max_tasks is not None and process.n_tasks >= max_tasks
+        if is_idle or is_used_up or process.key != (conda_env_name, program):
             stop_warm_process()
             process = None
 

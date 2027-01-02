@@ -70,14 +70,14 @@ def _is_conclusive(output: Any) -> bool:
     Whether an output from qcengine can't be due to other tasks, or to the state of the process
 
     Any other unexpected error in a batch may be due to another task, or due to running them together
-    (for example, not enough memory).
+    (for example, not enough memory). A harness that reports a convergence error knows that it is neither.
     """
 
     if output["success"] is True:
         return True
 
     error_type, _ = output["error"]["error_type"], output["error"]["error_message"]  # Must exist for a failure
-    return error_type == "input_error" or _batch_info(output).get("responsible") is True
+    return error_type in ("input_error", "convergence_error") or _batch_info(output).get("responsible") is True
 
 
 def qcengine_batch_conda_app(
@@ -88,7 +88,7 @@ def qcengine_batch_conda_app(
     conda_env_name: Optional[str],
 ) -> Dict[int, AppTaskResult]:
     """
-    Runs several qcengine.compute tasks together via qcengine.compute_batch
+    Runs one or several qcengine.compute tasks together via qcengine.compute_batch
 
     This uses a process that stays alive between batches (see warm.py), and which has the resources of one worker.
     Every task gets exactly one entry in the returned dictionary. If the process dies, its output is malformed, or
@@ -103,6 +103,9 @@ def qcengine_batch_conda_app(
 
     all_kwargs = [decompress(x, CompressionEnum.zstd) for x in function_kwargs_compressed]
     program = all_kwargs[0]["program"]
+    task_config = _task_config(executor_config)
+    if program.lower() in executor_config.in_process_programs:
+        task_config["in_process"] = True  # Not for others, since older versions of qcengine don't accept it
     results: Dict[int, AppTaskResult] = {}
     walltimes = [0.0] * len(task_ids)
 
@@ -115,7 +118,7 @@ def qcengine_batch_conda_app(
         function_kwargs = {
             "inputs": [all_kwargs[i]["input_data"] for i in indices],
             "program": program,
-            "task_config": _task_config(executor_config),
+            "task_config": task_config,
             "max_batch_size": executor_config.max_batch_size,  # The default of the harness may be smaller
         }
 
@@ -127,6 +130,7 @@ def qcengine_batch_conda_app(
                 executor_config.scratch_directory,
                 executor_config.max_process_idle_time,
                 function_kwargs,
+                executor_config.max_process_tasks,
             )
             error = "No usable result for this task in the output of the batch"
         except Exception as e:

@@ -319,9 +319,7 @@ class ComputeManager:
 
         # Parsl ends jobs on a cluster that are idle for some time, which would also end the processes that are kept for
         # the next batch
-        idle_times = [
-            ex.max_process_idle_time for ex in self.manager_config.executors.values() if ex.max_batch_size > 1
-        ]
+        idle_times = [ex.max_process_idle_time for ex in self.manager_config.executors.values() if ex.keeps_processes]
 
         self.parsl_config = ParslConfig(
             executors=[],
@@ -559,7 +557,7 @@ class ComputeManager:
 
         for task in tasks:
             group: Optional[BatchGroup] = None
-            if self.manager_config.executors[executor_label].max_batch_size > 1:
+            if self.manager_config.executors[executor_label].keeps_processes:
                 group = self.app_manager.get_batch_group(executor_label, task)
 
             if group is None:
@@ -577,6 +575,9 @@ class ComputeManager:
         new_tasks: List[RecordTask] = []
         programs = self.executor_programs[executor_label]
         compute_tags = self.manager_config.executors[executor_label].compute_tags
+
+        if self.manager_config.executors[executor_label].max_batch_size == 1:
+            return []  # Batches are full already
 
         for group, group_tasks in self._group_tasks(executor_label, tasks)[1].items():
             # Only ask for tasks which can be added to the batches

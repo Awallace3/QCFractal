@@ -83,8 +83,8 @@ class ExecutorConfig(QCFComputeConfigBase):
 
     max_batch_size: int = Field(1, ge=1)
     """Maximum number of singlepoint tasks to run together, in a process that stays alive between batches. The default
-    of 1 disables this, and starts a process for every task. Larger values only affect programs whose QCEngine harness
-    supports batches, and may exceed the default size of the harness.
+    of 1 disables this, and starts a process for every task (except with in_process_programs). Larger values only affect
+    programs whose QCEngine harness supports batches, and may exceed the default size of the harness.
     """
 
     max_batches_per_worker: int = Field(3, ge=1)
@@ -96,7 +96,17 @@ class ExecutorConfig(QCFComputeConfigBase):
     max_process_idle_time: int = Field(300, ge=0)
     """Time that a process which runs batches is kept (with whatever it has loaded) without having anything to do. Jobs
     submitted to a cluster are also kept for at least this long. Either in seconds, or a string like 10m or 1h30m. Only
-    used if max_batch_size is larger than 1.
+    used if max_batch_size is larger than 1, or with in_process_programs.
+    """
+
+    in_process_programs: list[str] = []
+    """Programs (for example, psi4) that stay loaded in a process which runs one singlepoint after another, instead of
+    being started for every calculation. QCEngine must support this for the program. Works with any max_batch_size.
+    """
+
+    max_process_tasks: int | None = Field(None, ge=1)
+    """Replace a process that stays alive between batches once it has run this many tasks. This gives back any memory
+    that the program has leaked. The default is no limit.
     """
 
     extra_executor_options: dict[str, Any] = {}
@@ -107,6 +117,16 @@ class ExecutorConfig(QCFComputeConfigBase):
     @classmethod
     def _convert_durations(cls, v):
         return duration_to_seconds(v)
+
+    @field_validator("in_process_programs")
+    @classmethod
+    def _lowercase_programs(cls, v):
+        return [x.lower() for x in v]
+
+    @property
+    def keeps_processes(self) -> bool:
+        """Whether some tasks are run in processes that stay alive between batches"""
+        return self.max_batch_size > 1 or len(self.in_process_programs) > 0
 
 
 class CustomExecutorConfig(ExecutorConfig):
