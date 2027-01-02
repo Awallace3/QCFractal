@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import math
 import sched
 import socket
 import threading
@@ -8,7 +9,8 @@ import time
 import traceback
 import uuid
 from collections import defaultdict
-from typing import TYPE_CHECKING, Dict, List, Tuple
+from functools import partial
+from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
 import parsl.executors.high_throughput.interchange
 import tabulate
@@ -19,7 +21,7 @@ from parsl.dataflow.futures import Future as ParslFuture
 from parsl.executors import HighThroughputExecutor, ThreadPoolExecutor
 from pydantic import BaseModel, Field, ConfigDict
 
-from qcfractalcompute.apps.app_manager import AppManager
+from qcfractalcompute.apps.app_manager import AppManager, BatchGroup
 from qcportal import ManagerClient
 from qcportal.client_base import PortalRequestError, is_temporary_server_error
 from qcportal.managers import ManagerName
@@ -34,6 +36,10 @@ from .executors import build_executor
 
 if TYPE_CHECKING:
     from parsl.executors.base import ParslExecutor
+
+
+# Time (in seconds) between a worker running out of batches and updating
+EARLY_UPDATE_DELAY = 0.02
 
 
 def _is_manager_inactive_error(ex: BaseException) -> bool:
@@ -59,7 +65,16 @@ class InterruptableScheduler(sched.scheduler):
 
     def __init__(self):
         self._int_event = threading.Event()
-        super().__init__(time.monotonic, self._int_event.wait)
+        super().__init__(time.monotonic, self._sleep)
+
+    def _sleep(self, delay):
+        if self._int_event.wait(delay):
+            self._int_event.clear()
+
+    def enter_early(self, delay, action):
+        # Wakes up the scheduler, since it may currently be waiting for a later event
+        self.enter(delay, 1, action)
+        self._int_event.set()
 
     def interrupt(self):
         # Clear all events in the queue, then interrupt the current sleep period
@@ -137,6 +152,7 @@ class ComputeManager:
         self._deferred_tasks: Dict[int, Dict[int, AppTaskResult]] = defaultdict(dict)
 
         # key = executor label, value = (key = task_id, value = parsl future)
+        # Tasks in the same batch share the same future
         self._task_futures: Dict[str, Dict[int, ParslFuture]] = {exl: {} for exl in config.executors.keys()}
 
         # Mapping of task_id to record_id
@@ -213,6 +229,10 @@ class ComputeManager:
         # This is used to prevent the manager from starting new tasks in the scheduler
         self._is_stopping = False
 
+        # Is an update already scheduled in addition to the regular ones?
+        self._early_update_requested = False
+        self._manual_updates = False
+
         # Number of failed heartbeats. After missing a bunch, we will shutdown
         self._failed_heartbeats = 0
 
@@ -272,6 +292,17 @@ class ComputeManager:
         return sum(self.n_active_tasks.values())
 
     @property
+    def n_active_workers(self) -> Dict[str, int]:
+        """
+        Number of workers needed for the active tasks. A batch of tasks occupies only a single worker
+        """
+
+        return {
+            ex_label: len({id(future) for future in list(futures.values()) if not future.done()})
+            for ex_label, futures in self._task_futures.items()
+        }
+
+    @property
     def n_deferred_tasks(self) -> int:
         return sum(len(x) for x in self._deferred_tasks.values())
 
@@ -285,15 +316,23 @@ class ComputeManager:
         ###########################################
         # Set up Parsl executors and DataFlowKernel
         ###########################################
+
+        # Parsl ends jobs on a cluster that are idle for some time, which would also end the processes that are kept for
+        # the next batch
+        idle_times = [
+            ex.max_process_idle_time for ex in self.manager_config.executors.values() if ex.max_batch_size > 1
+        ]
+
         self.parsl_config = ParslConfig(
             executors=[],
             initialize_logging=False,
             run_dir=self.manager_config.parsl_run_dir,
             usage_tracking=self.manager_config.parsl_usage_tracking,
             strategy=self.manager_config.parsl_strategy,
-            max_idletime=self.manager_config.parsl_max_idletime,
+            max_idletime=max([self.manager_config.parsl_max_idletime, *idle_times]),
         )
         self.dflow_kernel = DataFlowKernel(self.parsl_config)
+        self._manual_updates = manual_updates
 
         for ex_label, ex_config in self.manager_config.executors.items():
             ex = build_executor(ex_label, ex_config)
@@ -438,7 +477,10 @@ class ComputeManager:
             for task_id, task in task_futures.items():
                 if task.done():
                     try:
-                        ret[executor_label][task_id] = task.result()
+                        result = task.result()
+
+                        # A batch returns the results of all its tasks, with the task id as the key
+                        ret[executor_label][task_id] = result[task_id] if isinstance(result, dict) else result
 
                     except parsl.executors.high_throughput.interchange.ManagerLost as e:
                         msg = "Compute worker lost:\n" + traceback.format_exc()
@@ -470,12 +512,16 @@ class ComputeManager:
         # Print out the table of finished tasks
         # columns: task_id, record_id, executor, walltime, status
         table_rows: List[Tuple[int, int, str, str, str]] = []
+        batch_errors: Dict[str, List[int]] = defaultdict(list)
         for executor_label, executor_results in ret.items():
             for task_id, task_result in executor_results.items():
                 if task_result.success:
                     status_str = "success"
                 else:
                     status_str = "error: " + task_result.result["error"]["error_type"]
+
+                if task_result.batch_error is not None:
+                    batch_errors[task_result.batch_error].append(task_id)
 
                 table_rows.append(
                     (
@@ -496,22 +542,137 @@ class ComputeManager:
 
         self.logger.info(log_str)
 
+        for batch_error, task_ids in batch_errors.items():
+            self.logger.warning(f"Tasks {task_ids} were re-run individually after being in a batch. {batch_error}")
+
         return ret
+
+    def _group_tasks(
+        self, executor_label: str, tasks: List[RecordTask]
+    ) -> Tuple[List[RecordTask], Dict[BatchGroup, List[RecordTask]]]:
+        """
+        Separates tasks into those that must be run individually, and groups that can be batched
+        """
+
+        single_tasks: List[RecordTask] = []
+        groups: Dict[BatchGroup, List[RecordTask]] = defaultdict(list)
+
+        for task in tasks:
+            group: Optional[BatchGroup] = None
+            if self.manager_config.executors[executor_label].max_batch_size > 1:
+                group = self.app_manager.get_batch_group(executor_label, task)
+
+            if group is None:
+                single_tasks.append(task)
+            else:
+                groups[group].append(task)
+
+        return single_tasks, groups
+
+    def _claim_for_batches(self, executor_label: str, tasks: List[RecordTask]) -> List[RecordTask]:
+        """
+        Claims additional tasks, allowing each newly-claimed task that supports it to become a full batch
+        """
+
+        new_tasks: List[RecordTask] = []
+        programs = self.executor_programs[executor_label]
+        compute_tags = self.manager_config.executors[executor_label].compute_tags
+
+        for group, group_tasks in self._group_tasks(executor_label, tasks)[1].items():
+            # Only ask for tasks which can be added to the batches
+            group_programs = {p: programs[p] for p in (group.program, "qcengine")}
+            limit = len(group_tasks) * (self.manager_config.executors[executor_label].max_batch_size - 1)
+
+            try:
+                new_tasks.extend(self.client.claim(group_programs, compute_tags, limit))
+            except Exception as ex:
+                self._handle_server_error(ex)
+                # Still need to run what has already been claimed
+                self.logger.warning(f"Acquisition of additional tasks failed: {str(ex).strip()}")
+                break
+
+        return new_tasks
+
+    def _plan_batches(
+        self, executor_label: str, tasks: List[RecordTask]
+    ) -> List[Tuple[Optional[BatchGroup], List[RecordTask]]]:
+        """
+        Splits tasks into what should be run by a single worker, in the order the tasks were claimed
+
+        The group is None for a task that is to be run by itself.
+        """
+
+        max_batch_size = self.manager_config.executors[executor_label].max_batch_size
+        single_tasks, groups = self._group_tasks(executor_label, tasks)
+        batches: List[Tuple[Optional[BatchGroup], List[RecordTask]]] = [(None, [task]) for task in single_tasks]
+
+        if groups:
+            max_workers = self._get_max_workers(self.dflow_kernel.executors[executor_label])
+            n_idle = max_workers - self.n_active_workers[executor_label] - len(single_tasks)
+
+        for group, group_tasks in groups.items():
+            # Make as few batches as possible, but don't leave workers idle just to fill up a batch
+            n_tasks = len(group_tasks)
+            n_batches = max(math.ceil(n_tasks / max_batch_size), min(n_tasks, n_idle))
+            n_idle -= n_batches
+
+            for i in range(n_batches):
+                batch = group_tasks[i * n_tasks // n_batches : (i + 1) * n_tasks // n_batches]
+                batches.append((group, batch))
+
+        # Tasks are claimed in order of tag and priority
+        order = {task.id: i for i, task in enumerate(tasks)}
+        return sorted(batches, key=lambda x: order[x[1][0].id])
 
     def _submit_tasks(self, executor_label: str, tasks: List[RecordTask]):
         """
         Submits tasks to the parsl queue to be run
         """
 
-        for task in tasks:
-            task_app = self.app_manager.get_app(self.dflow_kernel, executor_label, task)
-            task_future = task_app(
-                task.record_id,
-                task.function_kwargs_compressed,
-                executor_config=self.manager_config.executors[executor_label],
-            )
-            self._task_futures[executor_label][task.id] = task_future
-            self._record_id_map[task.id] = task.record_id
+        executor_config = self.manager_config.executors[executor_label]
+
+        for group, batch in self._plan_batches(executor_label, tasks):
+            if group is None:
+                task = batch[0]
+                task_app = self.app_manager.get_app(self.dflow_kernel, executor_label, task)
+                task_future = task_app(task.record_id, task.function_kwargs_compressed, executor_config=executor_config)
+            else:
+                self.logger.info(f"Submitting a batch of {len(batch)} {group.program} tasks")
+                task_app = self.app_manager.get_batch_app(self.dflow_kernel, executor_label, group)
+                task_future = task_app(
+                    [task.id for task in batch],
+                    [task.record_id for task in batch],
+                    [task.function_kwargs_compressed for task in batch],
+                    executor_config=executor_config,
+                )
+
+            for task in batch:
+                self._task_futures[executor_label][task.id] = task_future
+                self._record_id_map[task.id] = task.record_id
+
+            if group is not None:
+                task_future.add_done_callback(partial(self._request_early_update, executor_label))
+
+    def _request_early_update(self, executor_label: str, _: ParslFuture):
+        """
+        Updates soon if a worker is about to run out of tasks. Called (from another thread) when a batch is finished
+
+        Batches can finish much faster than the update frequency.
+        """
+
+        if self._manual_updates or self._is_stopping or self._early_update_requested:
+            return
+
+        if self.n_active_workers[executor_label] > self._get_max_workers(self.dflow_kernel.executors[executor_label]):
+            return
+
+        self._early_update_requested = True
+        self.scheduler.enter_early(EARLY_UPDATE_DELAY, self._early_update)
+
+    def _early_update(self):
+        self._early_update_requested = False
+        if not self._is_stopping:
+            self.update(new_tasks=True)
 
     def _return_finished(self, results: Dict[int, AppTaskResult]) -> TaskReturnMetadata:
         # Handling of exceptions is expected to be done in the calling function
@@ -558,13 +719,58 @@ class ComputeManager:
         self._deferred_tasks = new_deferred_tasks
         return ret
 
+    def _claim_new_tasks(self) -> None:
+        """
+        Claims tasks for all executors that have room for more, and submits them
+        """
+
+        # What do we have for each executor?
+        active_tasks = self.n_active_tasks
+        active_workers = self.n_active_workers
+
+        for executor_label, executor_config in self.manager_config.executors.items():
+            executor = self.dflow_kernel.executors[executor_label]
+
+            # How many slots do we have?
+            # TODO - intelligently figure out the number tasks to claim over the number of slots
+            # Each slot is for a single task or a single batch of tasks
+            max_slots = executor_config.max_batches_per_worker * self._get_max_workers(executor)
+            open_slots = max_slots - active_workers[executor_label]
+
+            self.logger.info(
+                f"Executor {executor_label} has {active_tasks[executor_label]} active tasks and {open_slots} open slots"
+            )
+
+            if open_slots > 0:
+                try:
+                    executor_programs = self.executor_programs[executor_label]
+                    new_task_info = self.client.claim(executor_programs, executor_config.compute_tags, open_slots)
+                except Exception as ex:
+                    self._handle_server_error(ex)
+                    self.logger.warning(f"Acquisition of new tasks failed: {str(ex).strip()}")
+                    return
+
+                # If we got less than we asked for, there is nothing left to claim
+                claim_limit = self.client.server_info["api_limits"]["manager_tasks_claim"]
+                if len(new_task_info) >= min(open_slots, claim_limit):
+                    new_task_info.extend(self._claim_for_batches(executor_label, new_task_info))
+
+                self.logger.info("Acquired {} new tasks.".format(len(new_task_info)))
+
+                # Add new tasks to queue
+                self.preprocess_new_tasks(new_task_info)
+                self._submit_tasks(executor_label, new_task_info)
+
     def _update(self, new_tasks) -> None:
         # First, try pushing back any stale results
         deferred_return_info = self._update_deferred_tasks()
 
         results = self._acquire_complete_tasks()
 
-        server_up = True
+        # Claim before returning results, which can take a while. Otherwise, workers may run out of tasks. If results
+        # could not be returned before, the server may have problems. Then don't claim more until that is resolved
+        if new_tasks and not self._deferred_tasks and not self._is_stopping:
+            self._claim_new_tasks()
 
         # Stores rows of the status table printed at the end
         # Columns: task_id, status, reason
@@ -611,7 +817,6 @@ class ComputeManager:
                     self._deferred_tasks[0].update(executor_results)
 
                     status_rows.extend([(task_id, "deferred", "") for task_id in executor_results.keys()])
-                    server_up = False
 
                 for task_id, app_result in executor_results.items():
                     walltime_seconds = app_result.walltime
@@ -641,17 +846,17 @@ class ComputeManager:
         ########################################################################
 
         self.statistics.active_tasks = self.n_total_active_tasks
-        n_active_tasks = self.n_active_tasks
+        n_active_workers = self.n_active_workers
 
-        # Active cores - active tasks * cores per task (worker) for each executor
+        # Active cores - active workers * cores per worker for each executor
         self.statistics.active_cores = sum(
-            n_active_tasks[ex_label] * ex_config.cores_per_worker
+            n_active_workers[ex_label] * ex_config.cores_per_worker
             for ex_label, ex_config in self.manager_config.executors.items()
         )
 
         # Same as above, but for memory
         self.statistics.active_memory = sum(
-            n_active_tasks[ex_label] * ex_config.memory_per_worker
+            n_active_workers[ex_label] * ex_config.memory_per_worker
             for ex_label, ex_config in self.manager_config.executors.items()
         )
 
@@ -681,36 +886,6 @@ class ComputeManager:
         self.logger.info(task_stats_str)
         self.logger.info(worker_stats_str)
         self.statistics.last_update_time = time.time()
-
-        if new_tasks and server_up and not self._is_stopping:
-            # What do we have for each executor?
-            active_tasks = self.n_active_tasks
-
-            for executor_label, executor_config in self.manager_config.executors.items():
-                executor = self.dflow_kernel.executors[executor_label]
-
-                # How many slots do we have?
-                # TODO - intelligently figure out the number tasks to claim over the number of slots
-                open_slots = (3 * self._get_max_workers(executor)) - active_tasks[executor_label]
-
-                self.logger.info(
-                    f"Executor {executor_label} has {active_tasks[executor_label]} active tasks and {open_slots} open slots"
-                )
-
-                if open_slots > 0:
-                    try:
-                        executor_programs = self.executor_programs[executor_label]
-                        new_task_info = self.client.claim(executor_programs, executor_config.compute_tags, open_slots)
-                    except Exception as ex:
-                        self._handle_server_error(ex)
-                        self.logger.warning(f"Acquisition of new tasks failed: {str(ex).strip()}")
-                        return
-
-                    self.logger.info("Acquired {} new tasks.".format(len(new_task_info)))
-
-                    # Add new tasks to queue
-                    self.preprocess_new_tasks(new_task_info)
-                    self._submit_tasks(executor_label, new_task_info)
 
     def update(self, new_tasks) -> None:
         """Examines the queue for completed tasks and adds successful completions to the database

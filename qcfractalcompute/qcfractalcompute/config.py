@@ -81,9 +81,32 @@ class ExecutorConfig(QCFComputeConfigBase):
     qcengine_memory_per_worker: float | None = None
     """Memory in GiB made available to QCEngine tasks. Defaults to memory_per_worker."""
 
+    max_batch_size: int = Field(1, ge=1)
+    """Maximum number of singlepoint tasks to run together, in a process that stays alive between batches. The default
+    of 1 disables this, and starts a process for every task. Larger values only affect programs whose QCEngine harness
+    supports batches, and may exceed the default size of the harness.
+    """
+
+    max_batches_per_worker: int = Field(3, ge=1)
+    """Maximum number of batches to claim for each worker, including the one that is running. A task that is run
+    individually counts as a batch. Larger values keep workers busy if the server is slow to respond, but more tasks
+    are held by the manager.
+    """
+
+    max_process_idle_time: int = Field(300, ge=0)
+    """Time that a process which runs batches is kept (with whatever it has loaded) without having anything to do. Jobs
+    submitted to a cluster are also kept for at least this long. Either in seconds, or a string like 10m or 1h30m. Only
+    used if max_batch_size is larger than 1.
+    """
+
     extra_executor_options: dict[str, Any] = {}
 
     environments: PackageEnvironmentSettings = Field(default_factory=PackageEnvironmentSettings)
+
+    @field_validator("max_process_idle_time", mode="before")
+    @classmethod
+    def _convert_durations(cls, v):
+        return duration_to_seconds(v)
 
 
 class CustomExecutorConfig(ExecutorConfig):

@@ -178,3 +178,62 @@ Using the ``local`` executor type is also recommended for running a compute mana
 ----
 
 .. autoclass:: qcfractalcompute.config.LocalExecutorConfig
+
+
+.. _compute-manager-batching:
+
+Running fast calculations in batches
+------------------------------------
+By default, every task is run in its own process. For fast calculations (force fields, machine-learned potentials),
+starting that process and loading the program can take much longer than the calculation itself.
+
+With ``max_batch_size``, each worker of an executor instead keeps one process running, and gives it one batch of singlepoint
+calculations after another. A model that the QCEngine harness has loaded stays loaded, and the harness may evaluate all molecules
+of a batch together. For example, for machine-learned potentials on a GPU::
+
+    executors:
+      gpu_executor:
+        type: slurm
+        workers_per_node: 1           # each worker loads its own model, so use one per GPU
+        max_batch_size: 16            # default is 1, which disables all of this
+        max_batches_per_worker: 3     # default
+        max_process_idle_time: 5m     # default
+        ...
+
+These are options of a single executor. There is no separate kind of manager, and it is started like any other. The executor can be
+added to the configuration of an existing manager, next to executors that do not use batches, or be in the configuration of a second
+manager for the same server. The latter allows for restarting or updating it separately. Existing managers and the server do not
+have to be changed.
+
+Give this executor its own tag (``compute_tags``), and submit the calculations with that tag. Otherwise, any executor or manager that
+has the program and accepts all tags (``*``) may also claim them, and run them without batches or on a node without a GPU.
+
+- **Which tasks:** Singlepoints with a program whose QCEngine harness supports batches (``default_batch_size`` greater than one).
+  This requires a version of QCEngine with ``qcengine.compute_batch`` in the environment used for computation. All other tasks are
+  run individually, as are all tasks in apptainer images.
+- **Batch size:** This may be larger than the default of the harness. Start with 16. Larger batches can be faster on a GPU, but
+  need more memory, put more tasks at risk if something goes wrong, and may affect the precision of the results (see the
+  documentation of the harness). A worker never waits for a batch to fill up.
+- **Workers per GPU:** Start with one. For small molecules, most of the time is spent on preparing inputs and results rather than on
+  the GPU. Two workers can then share a GPU, if it has enough memory for two copies of the model and the server can keep up.
+- **Returning results:** Each batch is returned on the first update after it has finished. The manager does not wait for the next
+  regular update (``update_frequency``) if a worker is about to run out of batches. A manager claims at most
+  ``max_batches_per_worker`` batches per worker, including the one that is running. New batches are claimed just before the finished
+  ones are returned, so that workers do not have to wait. At most twice this number can therefore be lost or have to be repeated.
+- **Short calculations without batches:** Early updates only happen for batches. If tasks are run individually, the tasks that are
+  claimed for each worker should take longer than ``update_frequency``, or the worker runs out of tasks between updates. For
+  example, with calculations of 4 seconds and updates every 30 seconds, the default of three tasks keeps a worker busy for less
+  than half of the time. Increase ``max_batches_per_worker`` (in this case, to 10) rather than updating more often, which adds load
+  to the server. The manager then holds more tasks, which have to be repeated if it is lost.
+- **Server:** With small molecules or several GPUs, the server can become the bottleneck. See :ref:`server_many_fast_calculations`.
+- **Failures:** Each record has its own result or error. If a batch fails as a whole, newer versions of QCEngine find out which of
+  its tasks are responsible, and the others still succeed. If the process dies, or a calculation fails for an unknown reason,
+  the process is replaced, and the affected tasks of that batch are run once more, one at a time. The log of the manager has a
+  warning about every batch that failed. If this is often due to memory, reduce ``max_batch_size``. If the worker itself is
+  lost (for example, because its job has reached the walltime), the batch it was running is returned as errors of type
+  ``ManagerLost``. The server runs these tasks again if ``auto_reset`` is enabled in its configuration.
+- **Resources:** The process has the cores and memory of one worker. It is stopped if the worker is given a different program or
+  environment, after ``max_process_idle_time`` without tasks, and when the worker ends. Mixing programs in the same executor may
+  therefore cause models to be loaded repeatedly. Jobs that a manager has submitted to a cluster are also ended after being
+  idle, but never before ``max_process_idle_time`` (or ``parsl_max_idletime``, if that is longer) has passed. While waiting, they hold their
+  nodes and GPUs, which may be charged for.

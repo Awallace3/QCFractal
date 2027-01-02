@@ -5,10 +5,11 @@ import os
 import shutil
 import subprocess
 import time
-from typing import Optional, Dict, Tuple, List
+from typing import Any, Optional, Dict, Tuple, List
 
 from qcfractalcompute.compress import compress_result
 from .models import AppTaskResult
+from .warm import stop_warm_process
 
 _apptainer_cmd = None
 
@@ -35,6 +36,8 @@ def run_apptainer(sif_path: str, command: List[str], volumes: List[Tuple[str, st
     cmd.extend(["run", "--bind", ",".join(volumes_tmp), sif_path])
     cmd.extend(command)
 
+    stop_warm_process()
+
     time_0 = time.time()
     proc_result = subprocess.run(cmd, capture_output=True, text=True)
     time_1 = time.time()
@@ -57,9 +60,15 @@ def run_apptainer(sif_path: str, command: List[str], volumes: List[Tuple[str, st
     )
 
 
-def run_conda_subprocess(
-    conda_env_name: Optional[str], cmd: List[str], cwd: Optional[str], env: Dict[str, str]
-) -> AppTaskResult:
+def conda_popen_args(
+    conda_env_name: Optional[str], cmd: List[str], cwd: Optional[str], env: Dict[str, str], live: bool = False
+) -> Dict[str, Any]:
+    """
+    Arguments to subprocess functions for running a command in a conda environment
+
+    By default, `conda run` holds back all output until the command has finished. With `live`, it doesn't.
+    """
+
     if cwd:
         cwd = os.path.expandvars(cwd)
 
@@ -67,11 +76,23 @@ def run_conda_subprocess(
     sub_env.update(env)
 
     if conda_env_name:
-        cmd = ["conda", "run", "-n", conda_env_name] + cmd
+        cmd = ["conda", "run", *(["--no-capture-output"] if live else []), "-n", conda_env_name] + cmd
+
+    return {"args": cmd, "cwd": cwd, "env": sub_env}
+
+
+def run_conda_subprocess(
+    conda_env_name: Optional[str], cmd: List[str], cwd: Optional[str], env: Dict[str, str]
+) -> AppTaskResult:
+    stop_warm_process()
 
     time_0 = time.time()
-    proc_result = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd, env=sub_env)
-    time_1 = time.time()
+    proc_result = subprocess.run(
+        **conda_popen_args(conda_env_name, cmd, cwd, env),
+        capture_output=True,
+        text=True,
+    )
+    walltime = time.time() - time_0
 
     if proc_result.returncode == 0:
         try:
@@ -92,6 +113,6 @@ def run_conda_subprocess(
 
     return AppTaskResult(
         success=ret["success"],
-        walltime=time_1 - time_0,
+        walltime=walltime,
         result_compressed=compress_result(ret),
     )
