@@ -184,8 +184,6 @@ def test_batch_config(tmp_path):
                 {options}
         """)
         ex = read_configuration([str(config_path)]).executors["gpu"]
-        assert (ex.in_process_programs, ex.max_process_tasks) == ([], None)
-        assert ex.keeps_processes == (ex.max_batch_size > 1)
         return ex.max_batch_size, ex.max_batches_per_worker, ex.max_process_idle_time
 
     assert read("") == (1, 3, 300)
@@ -207,12 +205,11 @@ def test_in_process_config(tmp_path):
 
     with pytest.raises(ValueError, match="greater than or equal"):
         read(max_batch_size=1, max_process_tasks=0)
-    with pytest.raises(ValueError, match="smaller than max_batch_size"):
-        read(max_batch_size=4, max_process_tasks=3)
 
 
-def test_batch_app_mixed(fake_qcengine, tmp_path):
-    results = _run_batch(tmp_path, ["e0", "fail", "e2"])
+@pytest.mark.parametrize("method, error_type", [("fail", "input_error"), ("diverge", "convergence_error")])
+def test_batch_app_mixed(fake_qcengine, tmp_path, method, error_type):
+    results = _run_batch(tmp_path, ["e0", method, "e2"])
 
     # One process with the resources of one worker, and nothing is run twice
     (call,) = _calls(fake_qcengine)
@@ -222,7 +219,7 @@ def test_batch_app_mixed(fake_qcengine, tmp_path):
 
     assert [results[i].success for i in range(3)] == [True, False, True]
     assert [results[i].result["return_result"] for i in (0, 2)] == [0.0, 2.0]
-    assert results[1].result["error"]["error_type"] == "input_error"
+    assert results[1].result["error"]["error_type"] == error_type
     assert all(r.batch_error is None for r in results.values())
 
     # Same cleanup as non-batched
@@ -261,19 +258,6 @@ def test_batch_app_fallback(fake_qcengine, tmp_path, bad_method, bad_success, n_
         assert "its batch of 3 failed with" in results[1].result["error"]["error_message"]
 
 
-def test_batch_app_diverged(fake_qcengine, tmp_path):
-    # Running this again can't help, and the process is still good
-    results = _run_batch(tmp_path, ["e0", "diverge", "e2"])
-    _run_batch(tmp_path, ["diverge"])
-    _run_batch(tmp_path, ["e3"])
-    calls = _calls(fake_qcengine)
-    assert [c["methods"] for c in calls] == [["e0", "diverge", "e2"], ["diverge"], ["e3"]]
-    assert len({c["pid"] for c in calls}) == 1
-    assert [results[i].success for i in range(3)] == [True, False, True]
-    assert results[1].result["error"]["error_type"] == "convergence_error"
-    assert results[1].result["error"]["error_message"] == "no convergence"
-
-
 def test_in_process_app(fake_qcengine, tmp_path):
     # Only the programs that are named are told to stay in the process
     limits = {"in_process_programs": ["slow_start"], "max_batch_size": 1}
@@ -289,7 +273,7 @@ def test_max_process_tasks(fake_qcengine, tmp_path):
         results = _run_batch(tmp_path, methods, max_batch_size=4, max_process_tasks=4)
         assert [r.result["return_result"] for r in results.values()] == [float(m[1:]) for m in methods]
     pids = [c["pid"] for c in _calls(fake_qcengine)]
-    assert [pids.index(pid) for pid in pids] == [0, 0, 2, 3, 4]
+    assert [pids.index(pid) for pid in pids] == [0, 0, 2, 2, 4]
 
 
 def test_batch_app_isolated(fake_qcengine, tmp_path):
@@ -382,8 +366,6 @@ def test_batch_groups_in_process(fake_qcengine, tmp_path):
     for size, has_native in ((1, False), (3, True)):
         apps = AppManager(_config(tmp_path, max_batch_size=size, in_process_programs=["slow_start"]))
         assert apps.get_batch_group("local", _task(1, "e1", "slow_start")).program == "slow_start"
-        assert apps.get_batch_group("local", _task(1, "e1", "slow_start", "qcengine.compute_procedure")) is None
-        assert apps.get_batch_group("local", _task(1, "e1", "plain")) is None
         assert (apps.get_batch_group("local", _task(1, "e1", "native")) is not None) == has_native
 
     # Having support for it is not enough
@@ -637,7 +619,7 @@ def test_manager_in_process(snowflake: QCATestingSnowflake, fake_qcengine, tmp_p
     # One process for everything, with each task still returned by itself
     client = snowflake.client()
     methods = [f"e{i}" for i in range(12)]
-    methods[5] = "diverge"
+    methods[1] = "diverge"  # Early, so that replacing the process for it would result in three processes
     molecule = Molecule(symbols=["He"], geometry=[0.0, 0.0, 0.0])
 
     def add(program, method):

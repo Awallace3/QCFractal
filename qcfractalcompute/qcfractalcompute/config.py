@@ -83,8 +83,8 @@ class ExecutorConfig(QCFComputeConfigBase):
 
     max_batch_size: int = Field(1, ge=1)
     """Maximum number of singlepoint tasks to run together, in a process that stays alive between batches. The default
-    of 1 disables this, and starts a process for every task. Larger values only affect programs whose QCEngine harness
-    supports batches, and may exceed the default size of the harness.
+    of 1 disables this, and starts a process for every task (except with in_process_programs). Larger values only affect
+    programs whose QCEngine harness supports batches, and may exceed the default size of the harness.
     """
 
     max_batches_per_worker: int = Field(3, ge=1)
@@ -100,14 +100,13 @@ class ExecutorConfig(QCFComputeConfigBase):
     """
 
     in_process_programs: list[str] = []
-    """Programs that stay loaded in a process which runs one singlepoint after another, instead of being started for
-    every calculation. Works with any max_batch_size, including 1. The program must support this in QCEngine (for
-    example, psi4). All other programs are not affected.
+    """Programs (for example, psi4) that stay loaded in a process which runs one singlepoint after another, instead of
+    being started for every calculation. QCEngine must support this for the program. Works with any max_batch_size.
     """
 
     max_process_tasks: int | None = Field(None, ge=1)
-    """Maximum number of tasks to run in a process that stays alive between batches. It is then replaced, which gives
-    back any memory that the program has leaked. The default is no limit. Must not be smaller than max_batch_size.
+    """Replace a process that stays alive between batches once it has run this many tasks. This gives back any memory
+    that the program has leaked. The default is no limit.
     """
 
     extra_executor_options: dict[str, Any] = {}
@@ -123,12 +122,6 @@ class ExecutorConfig(QCFComputeConfigBase):
     @classmethod
     def _lowercase_programs(cls, v):
         return [x.lower() for x in v]
-
-    @model_validator(mode="after")
-    def _check_process_tasks(self):
-        if self.max_process_tasks is not None and self.max_process_tasks < self.max_batch_size:
-            raise ValueError("max_process_tasks must not be smaller than max_batch_size")
-        return self
 
     @property
     def keeps_processes(self) -> bool:

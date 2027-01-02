@@ -256,20 +256,15 @@ Psi4 does not evaluate several molecules together, but starting it takes several
         max_process_tasks: 100        # optional, if Psi4 leaks memory
         ...
 
-This requires a version of QCEngine whose Psi4 harness supports it (``supports_in_process``) in a conda environment or the
-environment of the manager. The manager does not start otherwise. Without this option, Psi4 runs as before, also on executors with a
-``max_batch_size`` for other programs. Most of the previous section applies here as well. What differs:
+This requires a version of QCEngine whose Psi4 harness supports it (``supports_in_process``), and does not work with apptainer
+images. The manager does not start if no environment has one. The previous section applies here as well, except for:
 
-- **When it helps:** It only saves the time to start Psi4, so calculations of a few seconds gain the most.
-- **Batch size:** Leave ``max_batch_size`` at 1, its default. Each result is then returned by itself. Larger batches are not faster, and
-  are returned and lost as a whole. They are only useful to hold more work than ``max_batches_per_worker`` alone.
-- **Updates:** The manager contacts the server once all but one of the tasks held for each worker have finished, if that is
-  before the next regular update. Regular updates continue at their own times, so the two can follow each other closely. To avoid these
-  extra requests, choose ``max_batches_per_worker`` so that ``(max_batches_per_worker - 1) * max_batch_size`` calculations take about
-  1.5 times ``update_frequency``. For example, with calculations of 5 seconds and updates every 30 seconds, use 10. This matters if
-  there are many managers.
-- **Memory:** Some versions of Psi4 do not release all memory after a calculation, particularly on a GPU. ``max_process_tasks``
-  replaces the process after that many tasks. This costs one start of Psi4 each time.
-- **Failures:** A calculation that does not converge, or that has invalid input, does not affect the process or other tasks. After any
-  other error, the task is run once more in a new process, unless it was the only one in its batch. If Psi4 crashes, only the batch
-  that was running is affected.
+- **Batch size:** Leave ``max_batch_size`` at 1, its default, so that each result is returned by itself. Larger batches are not
+  faster, and are lost as a whole.
+- **Updates:** ``(max_batches_per_worker - 1) * max_batch_size`` calculations should take about 1.5 times ``update_frequency``. For
+  example, with calculations of 5 seconds and updates every 30 seconds, use 10. With fewer, the manager contacts the server
+  more often, which matters if there are many managers.
+- **Memory:** Some versions of Psi4 leak memory, particularly on a GPU. ``max_process_tasks`` limits this by replacing the process,
+  which costs one start of Psi4 each time.
+- **Failures:** The process is kept after a calculation that does not converge, and replaced after an unknown error or a crash. In
+  a batch of one, the failed task is not run again.
