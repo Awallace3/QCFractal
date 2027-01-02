@@ -252,7 +252,7 @@ Psi4 does not evaluate several molecules together, but starting it takes several
         type: slurm
         workers_per_node: 1
         in_process_programs: [psi4]
-        max_batches_per_worker: 7     # hold enough work to last until the next update
+        max_batches_per_worker: 10    # hold enough work to last until the next update
         max_process_tasks: 100        # optional, if Psi4 leaks memory
         ...
 
@@ -264,9 +264,10 @@ environment of the manager. The manager does not start otherwise. Without this o
 - **Batch size:** Leave ``max_batch_size`` at 1, its default. Each result is then returned by itself. Larger batches are not faster, and
   are returned and lost as a whole. They are only useful to hold more work than ``max_batches_per_worker`` alone.
 - **Updates:** The manager contacts the server once all but one of the tasks held for each worker have finished, if that is
-  before the next regular update. To avoid these extra requests, choose ``max_batches_per_worker`` so that
-  ``(max_batches_per_worker - 1) * max_batch_size`` calculations take at least ``update_frequency``. For example, with calculations of
-  5 seconds and updates every 30 seconds, use 7. This matters if there are many managers.
+  before the next regular update. Regular updates continue at their own times, so the two can follow each other closely. To avoid these
+  extra requests, choose ``max_batches_per_worker`` so that ``(max_batches_per_worker - 1) * max_batch_size`` calculations take about
+  1.5 times ``update_frequency``. For example, with calculations of 5 seconds and updates every 30 seconds, use 10. This matters if
+  there are many managers.
 - **Memory:** Some versions of Psi4 do not release all memory after a calculation, particularly on a GPU. ``max_process_tasks``
   replaces the process after that many tasks. This costs one start of Psi4 each time.
 - **Failures:** A calculation that does not converge, or that has invalid input, does not affect the process or other tasks. After any
