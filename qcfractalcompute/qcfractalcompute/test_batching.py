@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 _fake_qcengine = """
 import json, os, signal, time
 from types import SimpleNamespace
-from qcelemental.models.v1 import AtomicInput
+from qcelemental.models._v1v2 import AtomicInput  # Also works with Python 3.14, unlike v1
 from qcelemental.models.v2 import AtomicResult, FailedOperation, Provenance
 
 __version__ = "0.1"
